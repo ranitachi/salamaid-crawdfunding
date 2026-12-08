@@ -18,11 +18,16 @@ class PublicPartnerTest extends TestCase
     {
         $this->get(route('public.partner'))
             ->assertOk()
-            ->assertSee('Perluas dampak kebaikan bersama Salamaid.')
+            ->assertSee('Galang dana sebagai lembaga terverifikasi.')
             ->assertSee('Daftar sebagai lembaga')
             ->assertSee(route('public.partner.register'), false)
             ->assertSee('Login admin lembaga')
             ->assertSee('Pertanyaan umum');
+
+        $this->get(route('public.partner', ['ui' => 'lama']))
+            ->assertOk()
+            ->assertSee('Perluas dampak kebaikan bersama Salamaid.')
+            ->assertSee(route('public.partner.register'), false);
     }
 
     public function test_partner_placeholder_pages_are_public(): void
@@ -34,7 +39,7 @@ class PublicPartnerTest extends TestCase
 
         $this->get(route('public.partner.status'))
             ->assertOk()
-            ->assertSee('Status pengajuan mitra');
+            ->assertSee('Lihat status pengajuan');
     }
 
     public function test_public_partner_registration_creates_pending_owner_and_inactive_admin(): void
@@ -141,7 +146,7 @@ class PublicPartnerTest extends TestCase
 
         $this->get(route('public.partner.register', ['reference' => 'SM-REJECT1234']))
             ->assertOk()
-            ->assertSee('Perbaiki pengajuan lembaga')
+            ->assertSee('Perbaiki pengajuan')
             ->assertSee('Alamat lama');
 
         $this->post(route('public.partner.register.store'), [

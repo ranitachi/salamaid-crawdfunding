@@ -25,7 +25,9 @@ class PublicAccountTest extends TestCase
 
     public function test_guest_is_redirected_to_public_login_and_can_register(): void
     {
-        $this->get(route('public.user'))->assertOk()->assertSee('Masuk Sekarang')->assertSee(route('public.login'), false);
+        $this->get(route('public.user'))->assertOk()->assertSee('Masuk sekarang')->assertSee(route('public.login'), false);
+        $this->get(route('public.user', ['ui' => 'lama']))->assertOk()->assertSee('Masuk Sekarang');
+        $this->get(route('public.user', ['ui' => 'baru']))->assertOk();
         $this->get(route('public.account'))->assertRedirect(route('public.login'));
         $this->post(route('public.register.store'), ['name' => 'Public Donor', 'email' => 'public@example.test', 'password' => 'password-123', 'password_confirmation' => 'password-123'])->assertRedirect(route('public.account'));
         $this->assertAuthenticated()->assertDatabaseHas('users', ['email' => 'public@example.test', 'role' => 'user']);
@@ -91,7 +93,7 @@ class PublicAccountTest extends TestCase
         $donation = Donation::create(['campaign_id' => $this->campaign()->id, 'user_id' => $owner->id, 'gross_amount' => 50000, 'net_amount' => 50000, 'method' => 'mayar', 'status' => 'paid', 'paid_at' => now()]);
 
         $this->actingAs($other)->get(route('public.receipt', $donation))->assertNotFound();
-        $this->actingAs($owner)->get(route('public.receipt', $donation))->assertOk()->assertSee('Receipt Salamaid');
+        $this->actingAs($owner)->get(route('public.receipt', $donation))->assertOk()->assertSee('E-kwitansi resmi');
     }
 
     public function test_owner_can_download_receipt_as_pdf(): void
@@ -197,6 +199,6 @@ class PublicAccountTest extends TestCase
         $owner = User::factory()->create();
 
         $this->actingAs($owner)->get(route('public.account.help'))->assertOk()->assertSee('Pusat bantuan');
-        $this->actingAs($owner)->get(route('public.account.privacy'))->assertOk()->assertSee('Keamanan dan privasi');
+        $this->actingAs($owner)->get(route('public.account.privacy'))->assertOk()->assertSee('Keamanan &amp; privasi', false);
     }
 }

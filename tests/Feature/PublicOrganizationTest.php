@@ -70,7 +70,11 @@ class PublicOrganizationTest extends TestCase
 
         $this->get(route('public.organizations.index', ['page' => 2]))
             ->assertOk()
-            ->assertSee('public-organization-list-card', false)
+            ->assertSee('pho-card', false)
             ->assertSee('public-pagination', false);
+
+        $this->get(route('public.organizations.index', ['page' => 2, 'ui' => 'lama']))
+            ->assertOk()
+            ->assertSee('public-organization-list-card', false);
     }
 }

@@ -1,2 +1,5 @@
 @extends($publicLayout ?? 'public.layouts.app', ['title' => 'Donasi Saya'])
-@section('content')<section class="public-account"><div class="public-section__heading"><div><h1>Donasi Saya</h1><p>{{ $donations->total() }} donasi tercatat pada akun Anda.</p></div></div><div class="public-donation-list">@forelse($donations as $donation)<a class="public-donation-row" href="{{ route('public.receipt', $donation) }}"><div><strong>{{ $donation->campaign?->title ?? 'Campaign Salamaid' }}</strong><small>{{ $donation->created_at?->format('d M Y H:i') }} · {{ $donation->anonymous ? 'Anonim' : 'Donatur' }}</small></div><div><strong>Rp {{ number_format($donation->gross_amount, 0, ',', '.') }}</strong><span class="public-status public-status--{{ $donation->status }}">{{ ucfirst($donation->status) }}</span></div></a>@empty<div class="public-trust"><div class="public-trust__item"><strong>Belum ada donasi</strong><span>Donasi yang Anda lakukan akan tercatat di halaman ini.</span></div></div>@endforelse</div>{{ $donations->links() }}</section>@endsection
+@section('content')
+@includeWhen($publicLayoutLegacy ?? false, 'public.sections.donations-legacy')
+@includeUnless($publicLayoutLegacy ?? false, 'public.sections.donations')
+@endsection

@@ -69,7 +69,7 @@ class PublicPaymentStatusTest extends TestCase
         Http::fake(['*/transactions/*' => Http::response(['data' => ['id' => $payment->order_id, 'status' => 'paid', 'amount' => 50000]], 200)]);
         $url = URL::temporarySignedRoute('public.payments.status', now()->addMinutes(10), ['donation' => $payment->donation_id]);
 
-        $this->get($url)->assertOk()->assertSee('Pembayaran berhasil')->assertDontSee('Menunggu pembayaran');
+        $this->get($url)->assertOk()->assertSee('Alhamdulillah, donasi berhasil')->assertDontSee('Menunggu pembayaran');
         $this->assertDatabaseHas('payments', ['id' => $payment->id, 'status' => 'paid']);
         $this->assertDatabaseHas('donations', ['id' => $payment->donation_id, 'status' => 'paid']);
     }

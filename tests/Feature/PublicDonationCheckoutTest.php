@@ -24,7 +24,9 @@ class PublicDonationCheckoutTest extends TestCase
     public function test_published_verified_campaign_shows_checkout(): void
     {
         $campaign = $this->campaign();
-        $this->get(route('public.campaigns.donate', $campaign->slug))->assertOk()->assertSee('Alirkan kebaikan');
+        $this->get(route('public.campaigns.donate', $campaign->slug))->assertOk()->assertSee('Pilih nominal kebaikan');
+        $this->get(route('public.campaigns.donate', [$campaign->slug, 'ui' => 'lama']))->assertOk()->assertSee('Alirkan kebaikan');
+        $this->get(route('public.campaigns.donate', [$campaign->slug, 'ui' => 'baru']))->assertOk();
         $this->get(route('public.campaigns.donate', $this->campaign('draft')->slug))->assertNotFound();
     }
 

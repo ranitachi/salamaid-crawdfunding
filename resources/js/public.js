@@ -188,3 +188,21 @@ document.querySelectorAll('[data-ph-tabs]').forEach((root) => {
         });
     });
 });
+
+// Salin nilai ke clipboard (nomor virtual account pada halaman status pembayaran).
+document.querySelectorAll('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+        const value = button.dataset.copy;
+        if (!value || !navigator.clipboard) return;
+        const label = button.querySelector('.material-symbols-outlined');
+        try {
+            await navigator.clipboard.writeText(value);
+            if (!label) return;
+            const previous = label.textContent;
+            label.textContent = 'check';
+            window.setTimeout(() => { label.textContent = previous; }, 1600);
+        } catch (_) {
+            /* clipboard ditolak browser; abaikan */
+        }
+    });
+});
