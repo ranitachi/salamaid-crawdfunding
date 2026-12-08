@@ -24,8 +24,8 @@ if (loadMoreStateElement) {
     const loadMoreState = JSON.parse(loadMoreStateElement.textContent || '{}');
     const loadMoreSections = [
         { key: 'featured', selector: '.public-priority-row' },
-        { key: 'programs', selector: '.public-home .public-program-feed' },
-        { key: 'campaigns', selector: '.public-program-page .public-program-feed' },
+        { key: 'programs', selector: '.public-home .public-program-feed, .ph-home .public-program-feed' },
+        { key: 'campaigns', selector: '.public-program-page .public-program-feed, .ph-program .public-program-feed' },
     ];
 
     loadMoreSections.forEach(({ key, selector }) => {
@@ -114,4 +114,51 @@ document.querySelectorAll('[data-shell-search-toggle]').forEach((button) => {
         button.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
         if (willOpen) form.querySelector('input[name="q"]')?.focus();
     });
+});
+
+// Carousel hero beranda: geser otomatis, berhenti saat disentuh atau tab tidak aktif.
+document.querySelectorAll('[data-ph-carousel]').forEach((root) => {
+    const track = root.querySelector('[data-ph-carousel-track]');
+    const dots = Array.from(root.querySelectorAll('[data-ph-carousel-dot]'));
+    const slides = track ? Array.from(track.children) : [];
+    if (!track || slides.length < 2) return;
+
+    let index = 0;
+    let timer = null;
+
+    const render = () => {
+        track.style.transform = `translateX(-${index * 100}%)`;
+        dots.forEach((dot, position) => dot.setAttribute('aria-selected', position === index ? 'true' : 'false'));
+    };
+
+    const go = (next) => {
+        index = (next + slides.length) % slides.length;
+        render();
+    };
+
+    const stop = () => {
+        window.clearInterval(timer);
+        timer = null;
+    };
+
+    const start = () => {
+        if (timer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        timer = window.setInterval(() => go(index + 1), 5000);
+    };
+
+    dots.forEach((dot, position) => {
+        dot.addEventListener('click', () => {
+            go(position);
+            stop();
+            start();
+        });
+    });
+
+    root.addEventListener('pointerenter', stop);
+    root.addEventListener('pointerleave', start);
+    root.addEventListener('focusin', stop);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+
+    render();
+    start();
 });

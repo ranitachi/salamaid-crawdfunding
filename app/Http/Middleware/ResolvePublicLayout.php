@@ -39,6 +39,7 @@ class ResolvePublicLayout
         }
 
         View::share('publicLayout', $useLegacy ? self::LAYOUT_LEGACY : self::LAYOUT_CURRENT);
+        View::share('publicLayoutLegacy', $useLegacy);
 
         return $next($request);
     }

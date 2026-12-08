@@ -25,7 +25,15 @@ class PublicProgramTest extends TestCase
             ->assertSee('Beasiswa Pendidikan')
             ->assertDontSee('Paket Kemanusiaan');
 
-        $response->assertSee('public-chip is-active', false);
-        $response->assertSee('>Pendidikan</a>', false);
+        $response->assertSee('ph-chip is-active', false);
+        $response->assertSee('pada kategori Pendidikan.');
+
+        $legacy = $this->get(route('public.program', ['category' => 'pendidikan', 'ui' => 'lama']))
+            ->assertOk()
+            ->assertSee('Beasiswa Pendidikan')
+            ->assertDontSee('Paket Kemanusiaan');
+
+        $legacy->assertSee('public-chip is-active', false);
+        $legacy->assertSee('>Pendidikan</a>', false);
     }
 }
