@@ -15,14 +15,14 @@
     </header>
 
     <form class="ph-filter" method="GET" action="{{ route('public.program') }}" role="search">
-        <label class="ph-filter__search">
-            <span class="material-symbols-outlined" aria-hidden="true">search</span>
-            <input type="search" name="q" value="{{ $keyword }}" data-auto-submit-search placeholder="Cari kampanye atau lembaga..." aria-label="Cari kampanye atau lembaga">
-        </label>
+        <span class="material-symbols-outlined ph-filter__icon" aria-hidden="true">search</span>
+        <input type="search" name="q" value="{{ $keyword }}" data-auto-submit-search placeholder="Cari program kebaikan, wakaf, zakat..." aria-label="Cari kampanye atau lembaga">
         @if ($selectedCategory)
             <input type="hidden" name="category" value="{{ $selectedCategory }}">
         @endif
-        <button class="ph-filter__submit" type="submit">Cari</button>
+        <button class="ph-filter__submit" type="submit" aria-label="Cari">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </button>
     </form>
 
     @if ($keyword || $selectedCategory)

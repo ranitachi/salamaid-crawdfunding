@@ -1,8 +1,7 @@
-{{-- Kartu kampanye bergulir horizontal. Seluruh nilai berasal dari database. --}}
+{{-- Kartu kampanye rail horizontal (acuan beranda Stitch): gambar atas, isi bawah. --}}
 @php($collected = (int) ($campaign->paid_amount ?? 0))
 @php($target = (int) $campaign->target_amount)
 @php($percent = $target > 0 ? min(100, (int) round($collected / $target * 100)) : 0)
-@php($daysLeft = $campaign->deadline_at ? max(0, (int) now()->startOfDay()->diffInDays($campaign->deadline_at->startOfDay(), false)) : null)
 
 <article class="ph-card ph-card--rail">
     <a class="ph-card__media" href="{{ route('public.campaigns.show', $campaign->slug) }}" tabindex="-1" aria-hidden="true">
@@ -11,7 +10,7 @@
         @else
             <span class="material-symbols-outlined">volunteer_activism</span>
         @endif
-        <span class="ph-card__badge">{{ $campaign->category?->name ?? 'Prioritas' }}</span>
+        <span class="ph-card__badge">{{ $campaign->category?->name ?? 'Program' }}</span>
     </a>
     <div class="ph-card__body">
         <h3 class="ph-card__title">
@@ -28,14 +27,9 @@
         <div class="ph-meter" role="img" aria-label="Terkumpul {{ $percent }} persen dari target">
             <span style="width:{{ $percent }}%"></span>
         </div>
-        <div class="ph-card__amount">
-            <strong>Rp {{ number_format($collected, 0, ',', '.') }}</strong>
-            <small>terkumpul dari Rp {{ number_format($target, 0, ',', '.') }}</small>
-        </div>
-        <div class="ph-card__meta">
-            <span><span class="material-symbols-outlined" aria-hidden="true">group</span>{{ number_format((int) ($campaign->paid_donation_count ?? 0), 0, ',', '.') }} donatur</span>
-            <span><span class="material-symbols-outlined" aria-hidden="true">schedule</span>{{ $daysLeft === null ? 'Tanpa batas' : $daysLeft.' hari lagi' }}</span>
-        </div>
-        <a class="ph-button" href="{{ route('public.campaigns.donate', $campaign->slug) }}">Donasi</a>
+        <span class="ph-card__figure">
+            <b>Rp {{ number_format($collected, 0, ',', '.') }}</b>
+            <small>Donasi terkumpul</small>
+        </span>
     </div>
 </article>

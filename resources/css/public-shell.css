@@ -31,13 +31,11 @@
 
     --ps-radius: 8px;
     --ps-radius-lg: 12px;
+    --ps-radius-xl: 16px;
 
     --ps-header-height: 64px;
     --ps-tabbar-height: 72px;
-    --ps-container: 1120px;
-    /* Lebar baca nyaman untuk halaman satu kolom (formulir, detail, informasi). */
-    --ps-measure: 760px;
-    --ps-measure-wide: 900px;
+    --ps-container: 480px;
 }
 
 .ps-body {
@@ -314,23 +312,26 @@
 
 /* ------------------------------------------------------------------ layar lebar */
 
-@media (min-width: 900px) {
-    :root {
-        --ps-gutter: 24px;
+/*
+ * Di layar lebar, aplikasi tampil sebagai satu kolom selebar ponsel yang
+ * dipusatkan, sesuai kanvas desain Stitch (393px). Latar di luar kolom
+ * dibuat sedikit lebih gelap agar batas aplikasi terbaca.
+ */
+@media (min-width: 560px) {
+    html {
+        background: var(--ps-surface-high);
     }
 
     .ps-body {
-        padding-bottom: 0;
+        width: min(100%, var(--ps-container));
+        margin: 0 auto;
+        box-shadow: 0 0 0 1px var(--ps-outline-variant), 0 8px 40px rgb(0 0 0 / 8%);
     }
 
+    .ps-header,
     .ps-tabbar {
-        position: static;
         width: min(100%, var(--ps-container));
-        margin: 0 auto var(--ps-space-xl);
-        border: 1px solid var(--ps-outline-variant);
-        border-radius: 999px;
-        background: var(--ps-surface-lowest);
-        backdrop-filter: none;
+        margin-inline: auto;
     }
 }
 

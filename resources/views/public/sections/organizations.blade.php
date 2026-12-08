@@ -7,11 +7,11 @@
     </header>
 
     <form class="ph-filter" method="GET" action="{{ route('public.organizations.index') }}" role="search" data-auto-submit-search-form>
-        <label class="ph-filter__search">
-            <span class="material-symbols-outlined" aria-hidden="true">search</span>
-            <input name="q" value="{{ request('q') }}" type="search" placeholder="Cari nama lembaga..." autocomplete="off" aria-label="Cari lembaga" data-auto-submit-search>
-        </label>
-        <button class="ph-filter__submit" type="submit">Cari</button>
+        <span class="material-symbols-outlined ph-filter__icon" aria-hidden="true">search</span>
+        <input name="q" value="{{ request('q') }}" type="search" placeholder="Cari nama lembaga..." autocomplete="off" aria-label="Cari lembaga" data-auto-submit-search>
+        <button class="ph-filter__submit" type="submit" aria-label="Cari">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        </button>
     </form>
 
     @if (filled(request('q')))
