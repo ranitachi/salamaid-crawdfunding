@@ -333,3 +333,53 @@
         backdrop-filter: none;
     }
 }
+
+/*
+ * Target anchor dalam halaman tidak boleh berhenti di bawah header sticky
+ * setinggi --ps-header-height. Berlaku untuk tautan lewati-ke-konten dan
+ * tautan seperti #edit-profile pada halaman akun.
+ */
+.ps-main,
+.ps-main [id] {
+    scroll-margin-top: calc(var(--ps-header-height) + var(--ps-space-sm));
+}
+
+/*
+ * Tampilan cetak: halaman status pembayaran dan bukti donasi punya tombol
+ * cetak, jadi kerangka aplikasi (header, tab bar, footer, bilah aksi)
+ * dilepas dan isinya dicetak sebagai dokumen biasa.
+ */
+@media print {
+    .ps-body {
+        padding: 0;
+        background: #fff;
+        color: #000;
+    }
+
+    .ps-skip,
+    .ps-header,
+    .ps-tabbar,
+    .ps-footer,
+    .ph-topbar,
+    .ph-sticky,
+    .phd-sticky,
+    .phs-actions,
+    .pha-logout,
+    .ph-segment,
+    .ph-filter,
+    .ph-form,
+    .ph-note,
+    .ph-rows,
+    .php-admin {
+        display: none !important;
+    }
+
+    .ps-main {
+        max-width: none;
+        padding: 0;
+    }
+
+    .ps-main * {
+        box-shadow: none !important;
+    }
+}

@@ -18,9 +18,13 @@
     @if (session('status_message'))<p class="ph-note ph-note--success" role="status">{{ session('status_message') }}</p>@endif
 
     <nav class="ph-segment" aria-label="Filter inbox">
-        <a class="{{ $tab === 'all' ? 'is-active' : '' }}" href="{{ route('public.inbox', ['tab' => 'all']) }}">Semua @if ($unreadCount > 0)<b>{{ $unreadCount }}</b>@endif</a>
-        <a class="{{ $tab === 'donations' ? 'is-active' : '' }}" href="{{ route('public.inbox', ['tab' => 'donations']) }}">Transaksi</a>
-        <a class="{{ $tab === 'updates' ? 'is-active' : '' }}" href="{{ route('public.inbox', ['tab' => 'updates']) }}">Kabar program</a>
+        @foreach (['all' => 'Semua', 'donations' => 'Transaksi', 'updates' => 'Kabar program'] as $value => $label)
+            <a class="{{ $tab === $value ? 'is-active' : '' }}"
+               href="{{ route('public.inbox', ['tab' => $value]) }}"
+               @if ($tab === $value) aria-current="page" @endif>
+                {{ $label }}@if ($value === 'all' && $unreadCount > 0)<b>{{ $unreadCount }}</b>@endif
+            </a>
+        @endforeach
     </nav>
 
     @if ($unreadCount > 0)
