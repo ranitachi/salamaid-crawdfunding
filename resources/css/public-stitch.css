@@ -464,6 +464,7 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    min-height: 36px;
     padding: 8px 18px;
     border-radius: 999px;
     background: var(--ps-primary);
@@ -821,8 +822,8 @@ span.ph-topbar__icon {
     top: 10px;
     right: 10px;
     display: grid;
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     place-items: center;
     border: 0;
     border-radius: 999px;
@@ -935,13 +936,14 @@ span.ph-topbar__icon {
 }
 
 .phd-org__text small {
-    display: block;
+    display: -webkit-box;
     overflow: hidden;
     margin-top: 2px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     color: var(--ps-on-surface-variant);
     font-size: 11px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.45;
 }
 
 .phd-org__badge {
@@ -1147,7 +1149,8 @@ span.ph-topbar__icon {
     gap: 4px;
     flex: 1;
     min-width: 0;
-    padding: 9px 6px;
+    min-height: 40px;
+    padding: 6px;
     text-align: center;
     text-decoration: none;
     border: 0;
@@ -1648,10 +1651,10 @@ span.ph-topbar__icon {
 .ph-password button {
     position: absolute;
     top: 50%;
-    right: 6px;
+    right: 5px;
     display: grid;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     place-items: center;
     transform: translateY(-50%);
     border: 0;
@@ -1851,10 +1854,40 @@ span.ph-topbar__icon {
     padding-top: 0;
 }
 
+/* Ganti segitiga bawaan browser dengan chevron yang sejalan dengan ikon lain. */
 .ph-faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ps-space-sm);
     font-size: 14px;
     font-weight: 600;
+    list-style: none;
     cursor: pointer;
+}
+
+.ph-faq summary::-webkit-details-marker {
+    display: none;
+}
+
+.ph-faq summary::after {
+    flex-shrink: 0;
+    color: var(--ps-outline);
+    content: 'expand_more';
+    font-family: 'Material Symbols Outlined', sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    transition: transform .15s ease;
+}
+
+.ph-faq details[open] summary::after {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ph-faq summary::after {
+        transition: none;
+    }
 }
 
 .ph-faq p {
@@ -2199,7 +2232,12 @@ span.ph-topbar__icon {
 }
 
 .phs-actions form {
-    display: contents;
+    display: flex;
+    flex: 1;
+}
+
+.phs-actions form > .ph-button {
+    width: 100%;
 }
 
 /* ========================================== donasi saya */
@@ -2614,7 +2652,11 @@ span.ph-topbar__icon {
 }
 
 .php-admin > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
+    min-height: 36px;
     padding: 8px 16px;
     border-radius: 999px;
     background: var(--ps-primary);
@@ -2622,6 +2664,21 @@ span.ph-topbar__icon {
     font-size: 12px;
     font-weight: 700;
     text-decoration: none;
+}
+
+/* Di layar sempit, tombol turun ke baris sendiri agar teks tidak terjepit. */
+@media (max-width: 479px) {
+    .php-admin {
+        flex-wrap: wrap;
+    }
+
+    .php-admin > span:nth-child(2) {
+        flex: 1 1 60%;
+    }
+
+    .php-admin > a {
+        flex: 1 1 100%;
+    }
 }
 
 /* ========================================== akun */
@@ -3026,6 +3083,14 @@ span.ph-topbar__icon {
 .php-admin,
 .phauth-card {
     box-shadow: 0 1px 6px rgb(0 0 0 / 4%);
+}
+
+/* Empty state yang sudah berada di dalam panel tidak perlu bingkai sendiri. */
+.ph-panel > .ph-empty,
+.phd-card > .ph-empty {
+    padding: var(--ps-space-sm) 0;
+    border: 0;
+    text-align: left;
 }
 
 /* Tombol aksi utama: tinggi sentuh 44px, bukan pil kecil seperti di kartu. */

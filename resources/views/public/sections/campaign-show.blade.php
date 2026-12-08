@@ -59,7 +59,7 @@
             @endif
             <span class="phd-org__text">
                 <strong>{{ $organization?->name ?? 'Lembaga terverifikasi' }}<span class="material-symbols-outlined" aria-hidden="true">verified</span></strong>
-                <small>{{ $organization?->description ? str($organization->description)->squish()->limit(64) : 'Mitra kebaikan Salamaid' }}</small>
+                <small>{{ $organization?->description ? str($organization->description)->squish() : 'Mitra kebaikan Salamaid' }}</small>
             </span>
         </a>
         <span class="phd-org__badge">Audit resmi</span>
