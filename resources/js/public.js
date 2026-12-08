@@ -162,3 +162,29 @@ document.querySelectorAll('[data-ph-carousel]').forEach((root) => {
     render();
     start();
 });
+
+// Tab halaman publik: tombol role="tab" mengatur panel role="tabpanel" di dalam wadah yang sama.
+document.querySelectorAll('[data-ph-tabs]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll('[data-ph-tab]'));
+    const panels = Array.from(root.querySelectorAll('[data-ph-panel]'));
+    if (tabs.length < 2 || panels.length < 2) return;
+
+    const activate = (tab) => {
+        tabs.forEach((item) => item.setAttribute('aria-selected', item === tab ? 'true' : 'false'));
+        panels.forEach((panel) => {
+            panel.hidden = panel.id !== tab.getAttribute('aria-controls');
+        });
+    };
+
+    tabs.forEach((tab, position) => {
+        tab.addEventListener('click', () => activate(tab));
+        tab.addEventListener('keydown', (event) => {
+            const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+            if (!step) return;
+            event.preventDefault();
+            const next = tabs[(position + step + tabs.length) % tabs.length];
+            next.focus();
+            activate(next);
+        });
+    });
+});
