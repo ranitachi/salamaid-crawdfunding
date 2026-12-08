@@ -1,4 +1,4 @@
-@extends('public.layouts.app', ['title' => 'Lembaga'])
+@extends($publicLayout ?? 'public.layouts.app', ['title' => 'Lembaga'])
 
 @section('content')
 <div class="public-organization-index">

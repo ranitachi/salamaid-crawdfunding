@@ -1,4 +1,4 @@
-@extends('public.layouts.app', ['title' => 'Kontak Kami'])
+@extends($publicLayout ?? 'public.layouts.app', ['title' => 'Kontak Kami'])
 
 @section('content')
 <article class="public-utility-page">

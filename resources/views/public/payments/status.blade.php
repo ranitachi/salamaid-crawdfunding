@@ -1,4 +1,4 @@
-@extends('public.layouts.app', ['title' => 'Status Pembayaran'])
+@extends($publicLayout ?? 'public.layouts.app', ['title' => 'Status Pembayaran'])
 
 @section('content')
 @php($payment = $donation->payment)

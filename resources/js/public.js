@@ -97,3 +97,21 @@ document.querySelectorAll('[data-toggle-password]').forEach((button) => {
         button.setAttribute('aria-label', visible ? 'Tampilkan password' : 'Sembunyikan password');
     });
 });
+
+// Pencarian pada header layout publik: tersembunyi sampai tombol kaca pembesar ditekan.
+document.querySelectorAll('[data-shell-search-toggle]').forEach((button) => {
+    const form = document.querySelector(button.getAttribute('aria-controls') ? `#${button.getAttribute('aria-controls')}` : '#ps-search');
+    if (!form) return;
+
+    if (form.querySelector('input[name="q"]')?.value) {
+        form.hidden = false;
+        button.setAttribute('aria-expanded', 'true');
+    }
+
+    button.addEventListener('click', () => {
+        const willOpen = form.hidden;
+        form.hidden = !willOpen;
+        button.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (willOpen) form.querySelector('input[name="q"]')?.focus();
+    });
+});

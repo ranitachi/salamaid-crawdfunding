@@ -1,0 +1,331 @@
+/*
+ * Shell layout publik (acuan desain Stitch Des 2026).
+ * Hanya menata kerangka halaman: header, kontainer utama, footer, bilah navigasi.
+ * Gaya isi halaman tetap berasal dari public*.css yang sudah ada.
+ */
+
+:root {
+    /* Token warna Material 3 dari design system "Amanah Nusantara". */
+    --ps-primary: #bc0004;
+    --ps-on-primary: #ffffff;
+    --ps-primary-container: #eb0007;
+    --ps-secondary: #006e2d;
+    --ps-surface: #fcf9f8;
+    --ps-surface-lowest: #ffffff;
+    --ps-surface-low: #f6f3f2;
+    --ps-surface-container: #f0eded;
+    --ps-surface-high: #eae7e7;
+    --ps-on-surface: #1c1b1b;
+    --ps-on-surface-variant: #5f3e39;
+    --ps-outline: #956e68;
+    --ps-outline-variant: #eabcb5;
+
+    /* Spacing bernama; gutter 16px dipakai konsisten di seluruh halaman. */
+    --ps-gutter: 16px;
+    --ps-space-xs: 4px;
+    --ps-space-sm: 8px;
+    --ps-space-md: 16px;
+    --ps-space-lg: 20px;
+    --ps-space-xl: 24px;
+
+    --ps-radius: 8px;
+    --ps-radius-lg: 12px;
+
+    --ps-header-height: 64px;
+    --ps-tabbar-height: 72px;
+    --ps-container: 1120px;
+}
+
+.ps-body {
+    margin: 0;
+    background: var(--ps-surface);
+    color: var(--ps-on-surface);
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    padding-bottom: calc(var(--ps-tabbar-height) + env(safe-area-inset-bottom, 0px));
+    -webkit-font-smoothing: antialiased;
+}
+
+.ps-skip {
+    position: absolute;
+    left: -9999px;
+}
+
+.ps-skip:focus {
+    left: var(--ps-gutter);
+    top: var(--ps-gutter);
+    z-index: 60;
+    padding: 10px 14px;
+    border-radius: var(--ps-radius);
+    background: var(--ps-primary);
+    color: var(--ps-on-primary);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ header */
+
+.ps-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: color-mix(in srgb, var(--ps-surface) 90%, transparent);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 1px 8px rgb(0 0 0 / 4%);
+}
+
+.ps-header__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ps-space-sm);
+    width: min(100%, var(--ps-container));
+    height: var(--ps-header-height);
+    margin: 0 auto;
+    padding: 0 var(--ps-gutter);
+}
+
+.ps-header__brand {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    text-decoration: none;
+}
+
+.ps-header__brand img {
+    height: 32px;
+    width: auto;
+    object-fit: contain;
+}
+
+.ps-header__fallback {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: var(--ps-radius-lg);
+    background: var(--ps-primary);
+    color: var(--ps-on-primary);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.ps-header__action {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ps-on-surface-variant);
+    cursor: pointer;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.ps-header__action:hover,
+.ps-header__action[aria-expanded='true'] {
+    background: var(--ps-surface-container);
+    color: var(--ps-on-surface);
+}
+
+.ps-search {
+    display: flex;
+    align-items: center;
+    gap: var(--ps-space-sm);
+    width: min(100%, var(--ps-container));
+    margin: 0 auto;
+    padding: 0 var(--ps-gutter) var(--ps-space-md);
+}
+
+.ps-search[hidden] {
+    display: none;
+}
+
+.ps-search .material-symbols-outlined {
+    color: var(--ps-on-surface-variant);
+    font-size: 20px;
+}
+
+.ps-search input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--ps-outline-variant);
+    border-radius: 999px;
+    background: var(--ps-surface-lowest);
+    color: var(--ps-on-surface);
+    font: inherit;
+    font-size: 14px;
+}
+
+.ps-search input:focus {
+    outline: 2px solid var(--ps-primary);
+    outline-offset: 1px;
+}
+
+.ps-search button {
+    height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ps-primary);
+    color: var(--ps-on-primary);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* -------------------------------------------------------------------- main */
+
+.ps-main {
+    width: min(100%, var(--ps-container));
+    margin: 0 auto;
+    padding: var(--ps-space-md) var(--ps-gutter) var(--ps-space-xl);
+}
+
+/* ------------------------------------------------------------------ footer */
+
+.ps-footer {
+    width: min(100%, var(--ps-container));
+    margin: var(--ps-space-xl) auto 0;
+    padding: var(--ps-space-xl) var(--ps-gutter);
+    border-top: 1px solid var(--ps-outline-variant);
+    color: var(--ps-on-surface-variant);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.ps-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ps-space-sm) var(--ps-space-md);
+    margin-bottom: var(--ps-space-md);
+}
+
+.ps-footer__links a {
+    color: var(--ps-on-surface);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ps-footer__links a:hover,
+.ps-footer__links a:focus {
+    color: var(--ps-primary);
+    text-decoration: underline;
+}
+
+.ps-footer__legal,
+.ps-footer__switch {
+    margin: 0;
+}
+
+.ps-footer__switch {
+    margin-top: var(--ps-space-sm);
+}
+
+.ps-footer__switch a {
+    color: var(--ps-on-surface-variant);
+    text-decoration: underline;
+}
+
+/* ------------------------------------------------------------------ tabbar */
+
+.ps-tabbar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    display: flex;
+    align-items: stretch;
+    width: min(100%, var(--ps-container));
+    min-height: var(--ps-tabbar-height);
+    margin: 0 auto;
+    padding: var(--ps-space-sm) var(--ps-space-sm) calc(var(--ps-space-sm) + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--ps-outline-variant);
+    background: color-mix(in srgb, var(--ps-surface-lowest) 95%, transparent);
+    backdrop-filter: blur(16px);
+}
+
+.ps-tabbar__item,
+.ps-tabbar__fab {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ps-space-xs);
+    color: var(--ps-on-surface-variant);
+    text-align: center;
+    text-decoration: none;
+}
+
+.ps-tabbar__item .material-symbols-outlined {
+    font-size: 22px;
+    line-height: 1;
+}
+
+.ps-tabbar__item small,
+.ps-tabbar__fab small {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1.2;
+}
+
+.ps-tabbar__item.is-active {
+    color: var(--ps-primary);
+}
+
+.ps-tabbar__fab {
+    color: var(--ps-primary);
+}
+
+.ps-tabbar__fab-button {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--ps-primary);
+    color: var(--ps-on-primary);
+    box-shadow: 0 6px 16px rgb(188 0 4 / 32%);
+    transition: transform .15s ease;
+}
+
+.ps-tabbar__fab:active .ps-tabbar__fab-button {
+    transform: scale(.94);
+}
+
+.ps-tabbar__fab .material-symbols-outlined {
+    font-size: 24px;
+    line-height: 1;
+}
+
+/* ------------------------------------------------------------------ layar lebar */
+
+@media (min-width: 900px) {
+    :root {
+        --ps-gutter: 24px;
+    }
+
+    .ps-body {
+        padding-bottom: 0;
+    }
+
+    .ps-tabbar {
+        position: static;
+        width: min(100%, var(--ps-container));
+        margin: 0 auto var(--ps-space-xl);
+        border: 1px solid var(--ps-outline-variant);
+        border-radius: 999px;
+        background: var(--ps-surface-lowest);
+        backdrop-filter: none;
+    }
+}

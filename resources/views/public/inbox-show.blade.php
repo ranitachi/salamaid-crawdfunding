@@ -1,4 +1,4 @@
-@extends('public.layouts.app', ['title' => 'Detail notifikasi'])
+@extends($publicLayout ?? 'public.layouts.app', ['title' => 'Detail notifikasi'])
 
 @section('content')
 @php

@@ -23,6 +23,7 @@ export default defineConfig({
                 'resources/css/public-checkout.css',
                 'resources/css/public-payment.css',
                 'resources/css/public-account.css',
+                'resources/css/public-shell.css',
                 'resources/js/public.js',
             ],
             refresh: true,

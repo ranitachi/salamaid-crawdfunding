@@ -1,4 +1,4 @@
-@extends('public.layouts.app', ['title' => 'Donasi · '.$campaign->title])
+@extends($publicLayout ?? 'public.layouts.app', ['title' => 'Donasi · '.$campaign->title])
 
 @section('content')
 <section class="public-checkout"><a class="public-link" href="{{ route('public.campaigns.show', $campaign->slug) }}">← Kembali ke campaign</a><div class="public-checkout__header"><span class="public-eyebrow">Enkripsi aman · Mayar</span><h1>Alirkan kebaikan</h1><p class="public-muted">{{ $campaign->title }}</p>@if($campaign->organization)<small class="public-muted">@if($campaign->organization->slug)<a class="public-organization-link" href="{{ route('public.organizations.show', $campaign->organization->slug) }}">{{ $campaign->organization->name }}</a>@else{{ $campaign->organization->name }}@endif</small>@endif</div>

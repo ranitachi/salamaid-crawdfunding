@@ -1,4 +1,4 @@
-@extends('public.layouts.app', ['title' => $campaign->title])
+@extends($publicLayout ?? 'public.layouts.app', ['title' => $campaign->title])
 
 @push('head')
     <meta property="og:type" content="article">

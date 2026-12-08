@@ -1,4 +1,4 @@
-@extends('public.layouts.app', ['title' => 'Transparansi · '.$campaign->title, 'ogType' => 'article'])
+@extends($publicLayout ?? 'public.layouts.app', ['title' => 'Transparansi · '.$campaign->title, 'ogType' => 'article'])
 
 @section('content')
 <article class="public-campaign-detail">

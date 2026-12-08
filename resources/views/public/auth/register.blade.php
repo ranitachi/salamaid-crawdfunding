@@ -1,4 +1,4 @@
-@extends('public.layouts.app', ['title' => 'Daftar akun'])
+@extends($publicLayout ?? 'public.layouts.app', ['title' => 'Daftar akun'])
 
 @section('content')
     <section class="public-auth">

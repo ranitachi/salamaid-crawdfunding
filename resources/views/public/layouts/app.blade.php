@@ -1,16 +1,20 @@
-@php($brand = app(\App\Services\AppSettingsService::class)->all())
-@php($navigation = app(\App\Services\AppSettingsService::class)->publicNavigation())
+@php($settings = app(\App\Services\AppSettingsService::class))
+@php($brand = $settings->all())
+@php($shellNavigation = $settings->publicShellNavigation())
+{{-- LAYOUT PUBLIK BARU (acuan desain Stitch Des 2026). --}}
+{{-- Layout sebelum redesign tetap tersedia di public/layouts/legacy.blade.php; aktifkan dengan ?ui=lama. --}}
 {{-- Keep Salamaid branding global; organization colors apply only on its profile page. --}}
 @php($publicOrganization = $organization ?? null)
 @php($publicPrimary = filled($publicOrganization?->primary_color) ? $publicOrganization->primary_color : ($brand['primary_color'] ?? '#BC0004'))
 @php($publicSecondary = filled($publicOrganization?->secondary_color) ? $publicOrganization->secondary_color : ($brand['primary_soft_color'] ?? '#FFF0EF'))
 @php($metaDescription = $description ?? 'Salamaid — platform gotong royong dan donasi terpercaya.')
 @php($canonical = $canonical ?? url()->current())
+@php($authGuardedRoutes = ['public.inbox', 'public.donations', 'public.account'])
 <!doctype html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="{{ $brand['primary_color'] ?? '#BC0004' }}">
     <meta name="description" content="{{ $metaDescription }}">
     <link rel="canonical" href="{{ $canonical }}">
@@ -22,29 +26,75 @@
     @stack('head')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,1,0&display=swap" rel="stylesheet">
     <title>{{ $title ?? 'Salamaid' }} · {{ $brand['app_name'] ?? 'Salamaid' }}</title>
     @if (!empty($brand['favicon_url']))<link rel="icon" href="{{ $brand['favicon_url'] }}?v=salamaid-20261104">@endif
-    @vite(['resources/css/public.css', 'resources/css/public-responsive.css', 'resources/css/public-home.css', 'resources/css/public-partner.css', 'resources/css/public-partner-form.css', 'resources/css/public-partner-select.css', 'resources/css/public-partner-status.css', 'resources/css/public-program-overrides.css', 'resources/css/public-detail.css', 'resources/css/public-campaign-media.css', 'resources/css/public-organization-profile.css', 'resources/css/public-checkout.css', 'resources/css/public-payment.css', 'resources/css/public-account.css', 'resources/js/public.js'])
+    @vite(['resources/css/public.css', 'resources/css/public-responsive.css', 'resources/css/public-home.css', 'resources/css/public-partner.css', 'resources/css/public-partner-form.css', 'resources/css/public-partner-select.css', 'resources/css/public-partner-status.css', 'resources/css/public-program-overrides.css', 'resources/css/public-detail.css', 'resources/css/public-campaign-media.css', 'resources/css/public-organization-profile.css', 'resources/css/public-checkout.css', 'resources/css/public-payment.css', 'resources/css/public-account.css', 'resources/css/public-shell.css', 'resources/js/public.js'])
 </head>
-<body class="{{ request()->routeIs('public.campaigns.show') ? 'public-campaign-route' : '' }}" style="--public-primary: {{ $publicPrimary }}; --public-primary-soft: {{ $publicSecondary }}; --public-brand-primary: {{ $brand['primary_color'] ?? '#BC0004' }}; --public-brand-primary-soft: {{ $brand['primary_soft_color'] ?? '#FFF0EF' }};">
-    <div class="public-shell">
-        <header class="public-header">
-            <a class="public-brand" href="{{ route('public.home') }}">
-                @if (!empty($brand['logo_url']))<img class="public-brand__mark" src="{{ $brand['logo_url'] }}" alt="{{ $brand['app_name'] }}">@else<span class="public-brand__mark">{{ $brand['brand_icon'] ?? 'S' }}</span>@endif
-                <span><strong class="public-brand__name">{{ $brand['app_name'] ?? 'Salamaid' }}</strong><small class="public-brand__tagline">{{ $brand['public_tagline'] ?? 'Jembatan Kebaikan' }}</small></span>
-            </a>
-            <label class="public-search" aria-label="Cari campaign"><span aria-hidden="true">⌕</span><input data-public-search type="search" placeholder="Cari campaign atau kebaikan..."></label>
-            <a class="public-icon-button" href="{{ auth()->check() ? route('public.inbox') : route('public.login') }}" aria-label="Inbox">♡</a>
-        </header>
-        <main class="public-main">@yield('content')</main>
-        <footer class="public-footer">© {{ date('Y') }} {{ $brand['app_name'] ?? 'Salamaid' }} · {{ $brand['contact_email'] ?: 'Jembatan kebaikan Indonesia' }}</footer>
+<body class="ps-body {{ request()->routeIs('public.campaigns.show') ? 'public-campaign-route' : '' }}" style="--public-primary: {{ $publicPrimary }}; --public-primary-soft: {{ $publicSecondary }}; --public-brand-primary: {{ $brand['primary_color'] ?? '#BC0004' }}; --public-brand-primary-soft: {{ $brand['primary_soft_color'] ?? '#FFF0EF' }};">
+<a class="ps-skip" href="#ps-main">Lewati ke konten utama</a>
+
+<header class="ps-header">
+    <div class="ps-header__bar">
+        <a class="ps-header__brand" href="{{ route('public.home') }}" aria-label="{{ $brand['app_name'] ?? 'Salamaid' }} · Beranda">
+            @if (!empty($brand['logo_url']))
+                <img src="{{ $brand['logo_url'] }}" alt="{{ $brand['app_name'] ?? 'Salamaid' }}">
+            @else
+                <span class="ps-header__fallback">{{ $brand['brand_icon'] ?? 'S' }}</span>
+            @endif
+        </a>
+        <button class="ps-header__action" type="button" data-shell-search-toggle aria-expanded="false" aria-controls="ps-search" aria-label="Pencarian">
+            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        </button>
     </div>
-    <nav class="public-bottom-nav" aria-label="Navigasi publik">
-        @foreach ($navigation as $item)
-            <a class="{{ request()->routeIs($item['route']) ? 'is-active' : '' }}" href="{{ route($item['route']) }}"><span class="public-bottom-nav__icon material-symbols-outlined">{{ $item['icon'] }}</span>{{ $item['label'] }}</a>
-        @endforeach
+    <form class="ps-search" id="ps-search" method="GET" action="{{ route('public.program') }}" role="search" hidden>
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari kampanye atau lembaga..." aria-label="Cari kampanye atau lembaga">
+        <button type="submit">Cari</button>
+    </form>
+</header>
+
+<main class="ps-main" id="ps-main">@yield('content')</main>
+
+<footer class="ps-footer">
+    <nav class="ps-footer__links" aria-label="Tautan lainnya">
+        <a href="{{ route('public.organizations.index') }}">Lembaga</a>
+        <a href="{{ auth()->check() ? route('public.donations') : route('public.login') }}">Donasi Saya</a>
+        <a href="{{ route('public.partner') }}">Jadi Mitra</a>
+        <a href="{{ route('public.about') }}">Tentang</a>
+        <a href="{{ route('public.help') }}">Bantuan</a>
+        <a href="{{ route('public.contact') }}">Kontak</a>
+        <a href="{{ route('public.privacy') }}">Privasi</a>
+        <a href="{{ route('public.terms') }}">Syarat &amp; Ketentuan</a>
     </nav>
-    @stack('scripts')
+    <p class="ps-footer__legal">
+        © {{ date('Y') }} {{ $brand['app_name'] ?? 'Salamaid' }}@if (!empty($brand['contact_email'])) · {{ $brand['contact_email'] }}@endif
+    </p>
+    <p class="ps-footer__switch">
+        <a href="{{ request()->fullUrlWithQuery(['ui' => 'lama']) }}" rel="nofollow">Gunakan tampilan lama</a>
+    </p>
+</footer>
+
+<nav class="ps-tabbar" aria-label="Navigasi utama">
+    @php($half = (int) ceil(count($shellNavigation) / 2))
+    @foreach ($shellNavigation as $index => $item)
+        @php($needsAuth = in_array($item['route'], $authGuardedRoutes, true) && ! auth()->check())
+        <a class="ps-tabbar__item {{ request()->routeIs($item['route']) ? 'is-active' : '' }}"
+           href="{{ $needsAuth ? route('public.login') : route($item['route']) }}"
+           @if (request()->routeIs($item['route'])) aria-current="page" @endif>
+            <span class="material-symbols-outlined" aria-hidden="true">{{ $item['icon'] }}</span>
+            <small>{{ $item['label'] }}</small>
+        </a>
+        @if ($loop->iteration === $half)
+            <a class="ps-tabbar__fab" href="{{ route('public.partner.register') }}">
+                <span class="ps-tabbar__fab-button"><span class="material-symbols-outlined" aria-hidden="true">add</span></span>
+                <small>Galang Dana</small>
+            </a>
+        @endif
+    @endforeach
+</nav>
+
+@stack('scripts')
 </body>
 </html>

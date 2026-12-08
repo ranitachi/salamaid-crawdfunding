@@ -1,4 +1,4 @@
-@extends('public.layouts.app', ['title' => 'Inbox'])
+@extends($publicLayout ?? 'public.layouts.app', ['title' => 'Inbox'])
 
 @section('content')
 @php($kindMap = ['payment_success' => ['icon' => 'check_circle', 'class' => 'success', 'label' => 'Donasi Berhasil · Tersalurkan'], 'payment_expired' => ['icon' => 'notifications_off', 'class' => 'danger', 'label' => 'Batas Waktu Habis · Tidak Berhasil'], 'distribution' => ['icon' => 'campaign', 'class' => 'warning', 'label' => 'Penyaluran Terbaru'], 'impact' => ['icon' => 'menu_book', 'class' => 'info', 'label' => 'Dampak Terlaksana']])

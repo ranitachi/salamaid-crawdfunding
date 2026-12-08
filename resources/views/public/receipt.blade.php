@@ -1,4 +1,4 @@
-@extends('public.layouts.app', ['title' => 'Receipt Donasi'])
+@extends($publicLayout ?? 'public.layouts.app', ['title' => 'Receipt Donasi'])
 
 @section('content')
 @php($paymentRequest = optional($donation->payment)->raw_request_json)

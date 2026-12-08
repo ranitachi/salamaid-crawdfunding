@@ -200,20 +200,6 @@ Checklist deployment dan rollback lengkap ada di [`docs/admin-a12.md`](docs/admi
 
 <br>
 
-## ✦ Dokumentasi
-
-| Dokumen | Isi |
-| --- | --- |
-| [`docs/tahapan-admin.md`](docs/tahapan-admin.md) | Roadmap dan status setiap fase (A0–A12) |
-| [`docs/pembagian-tugas-admin.md`](docs/pembagian-tugas-admin.md) | Pembagian kerja antar-agent |
-| [`docs/payment-mayar.md`](docs/payment-mayar.md) | Integrasi Mayar: inquiry, webhook, pemetaan status |
-| [`docs/admin-a7.md`](docs/admin-a7.md) | Sinkronisasi payment dan queue job |
-| [`docs/admin-a8.md`](docs/admin-a8.md) | Payout dan bukti pembayaran privat |
-| [`docs/admin-a9.md`](docs/admin-a9.md) | Moderasi transparansi |
-| [`docs/admin-a12.md`](docs/admin-a12.md) | Security, konfigurasi production, deployment, dan rollback |
-
-<br>
-
 <div align="center">
   <img src="public/icon/salamaid-small.png" alt="" height="28"><br>
   <sub>Dibangun dengan Laravel untuk penyaluran kebaikan yang amanah dan terbuka.</sub>

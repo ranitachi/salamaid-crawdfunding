@@ -1,4 +1,4 @@
-@extends('public.layouts.app', ['title' => 'Akun'])
+@extends($publicLayout ?? 'public.layouts.app', ['title' => 'Akun'])
 
 @section('content')
 @php($initial = strtoupper(substr($user->name, 0, 1)))

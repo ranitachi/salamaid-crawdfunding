@@ -1,4 +1,4 @@
-@extends('public.layouts.app', ['title' => $brand['about_title'] ?? 'Tentang Kami'])
+@extends($publicLayout ?? 'public.layouts.app', ['title' => $brand['about_title'] ?? 'Tentang Kami'])
 
 @section('content')
 <article class="public-utility-page">

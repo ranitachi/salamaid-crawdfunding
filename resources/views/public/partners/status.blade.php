@@ -1,4 +1,4 @@
-@extends('public.layouts.app', ['title' => 'Status Pengajuan Mitra'])
+@extends($publicLayout ?? 'public.layouts.app', ['title' => 'Status Pengajuan Mitra'])
 
 @section('content')
 <div class="public-partner-page public-partner-page--narrow">

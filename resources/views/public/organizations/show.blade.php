@@ -1,4 +1,4 @@
-@extends('public.layouts.app', ['title' => $organization->name, 'description' => str($organization->description ?: 'Profil lembaga dan program kebaikan '.$organization->name.'.')->squish()->limit(160)])
+@extends($publicLayout ?? 'public.layouts.app', ['title' => $organization->name, 'description' => str($organization->description ?: 'Profil lembaga dan program kebaikan '.$organization->name.'.')->squish()->limit(160)])
 
 @section('content')
 <section class="public-organization-page">

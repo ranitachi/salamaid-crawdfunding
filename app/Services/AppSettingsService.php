@@ -19,6 +19,18 @@ class AppSettingsService
         ['label' => 'Akun', 'icon' => 'account_circle', 'route' => 'public.user'],
     ];
 
+    /**
+     * Bilah navigasi layout publik baru (acuan desain Stitch Des 2026):
+     * empat tab mengapit satu tombol tengah "Galang Dana".
+     * Menu yang tidak muat di bilah tetap dapat diakses lewat footer layout.
+     */
+    public const PUBLIC_SHELL_NAVIGATION_DEFAULTS = [
+        ['label' => 'Beranda', 'icon' => 'home', 'route' => 'public.home'],
+        ['label' => 'Program', 'icon' => 'grid_view', 'route' => 'public.program'],
+        ['label' => 'Inbox', 'icon' => 'mail', 'route' => 'public.inbox'],
+        ['label' => 'Profil', 'icon' => 'account_circle', 'route' => 'public.user'],
+    ];
+
     /** @var array<string, string> */
     public const DEFAULTS = [
         'app_name' => 'Salamaid',
@@ -82,15 +94,34 @@ class AppSettingsService
     /** @return array<int, array{label: string, icon: string, route: string}> */
     public function publicNavigation(): array
     {
+        return $this->navigationFor('public_navigation', self::PUBLIC_NAVIGATION_DEFAULTS, 3);
+    }
+
+    /**
+     * Navigasi bawah untuk layout publik baru.
+     *
+     * @return array<int, array{label: string, icon: string, route: string}>
+     */
+    public function publicShellNavigation(): array
+    {
+        return $this->navigationFor('public_shell_navigation', self::PUBLIC_SHELL_NAVIGATION_DEFAULTS, 2);
+    }
+
+    /**
+     * @param  array<int, array{label: string, icon: string, route: string}>  $defaults
+     * @return array<int, array{label: string, icon: string, route: string}>
+     */
+    private function navigationFor(string $key, array $defaults, int $minimum): array
+    {
         if (! Schema::hasTable('app_settings')) {
-            return self::PUBLIC_NAVIGATION_DEFAULTS;
+            return $defaults;
         }
 
-        $raw = AppSetting::query()->where('key', 'public_navigation')->value('value');
+        $raw = AppSetting::query()->where('key', $key)->value('value');
         $items = json_decode((string) $raw, true);
 
-        if (! is_array($items) || count($items) < 3) {
-            return self::PUBLIC_NAVIGATION_DEFAULTS;
+        if (! is_array($items) || count($items) < $minimum) {
+            return $defaults;
         }
 
         return collect($items)->filter(fn ($item): bool => is_array($item)
@@ -101,6 +132,6 @@ class AppSettingsService
                 'label' => (string) $item['label'],
                 'icon' => (string) $item['icon'],
                 'route' => (string) $item['route'],
-            ])->values()->all() ?: self::PUBLIC_NAVIGATION_DEFAULTS;
+            ])->values()->all() ?: $defaults;
     }
 }

@@ -1,4 +1,4 @@
-@extends('public.layouts.app', ['title' => 'Program'])
+@extends($publicLayout ?? 'public.layouts.app', ['title' => 'Program'])
 
 @section('content')
 @php($categoryIconMap = ['heart' => 'volunteer_activism', 'leaf' => 'eco', 'book-open' => 'menu_book'])
