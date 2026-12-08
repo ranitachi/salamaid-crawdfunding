@@ -135,9 +135,9 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--ps-space-sm);
     padding: var(--ps-space-md);
-    border-radius: var(--ps-radius-lg);
+    border-radius: var(--ps-radius-xl);
     background: var(--ps-surface-lowest);
-    box-shadow: 0 1px 6px rgb(0 0 0 / 5%);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 6px 18px rgb(0 0 0 / 5%);
 }
 
 .ph-action {
@@ -1433,6 +1433,77 @@ span.ph-topbar__icon {
     font-size: 12px;
     font-weight: 700;
     text-decoration: none;
+}
+
+/* --------------------------------------------------------- kartu dana (home) */
+
+/*
+ * Kartu "kas organisasi" / "jejak kebaikan" pada beranda, mengikuti kartu
+ * saldo di mockup. Nilainya selalu berasal dari data nyata (lihat
+ * App\Services\PublicViewerService).
+ */
+.ph-wallet {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: var(--ps-space-md);
+    border-radius: var(--ps-radius-xl);
+    background: var(--ps-surface-lowest);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 6px 18px rgb(0 0 0 / 5%);
+}
+
+.ph-wallet__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ph-wallet__mark {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: var(--ps-radius-lg);
+    background: color-mix(in srgb, var(--ps-primary) 10%, transparent);
+    color: var(--ps-primary);
+    font-size: 24px;
+}
+
+.ph-wallet__text {
+    min-width: 0;
+}
+
+.ph-wallet__text small {
+    display: block;
+    color: var(--ps-on-surface-variant);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.ph-wallet__text strong {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.ph-wallet__caption {
+    margin: 0;
+    color: var(--ps-on-surface-variant);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.ph-wallet .ph-actions {
+    padding: 12px 0 0;
+    border-top: 1px solid var(--ps-outline-variant);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
 /* ------------------------------------------------------------- label seksi */

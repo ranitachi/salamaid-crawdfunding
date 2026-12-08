@@ -44,9 +44,18 @@
                 <span class="ps-header__fallback">{{ $brand['brand_icon'] ?? 'S' }}</span>
             @endif
         </a>
+        @if ($viewer['organization'] ?? null)
+            <span class="ps-header__pill"><span class="material-symbols-outlined" aria-hidden="true">verified</span>Mitra terverifikasi</span>
+        @endif
         <button class="ps-header__action" type="button" data-shell-search-toggle aria-expanded="false" aria-controls="ps-search" aria-label="Pencarian">
             <span class="material-symbols-outlined" aria-hidden="true">search</span>
         </button>
+        @if ($viewer['authenticated'] ?? false)
+            <a class="ps-header__action" href="{{ route('public.inbox') }}" aria-label="Inbox{{ ($viewer['unreadCount'] ?? 0) > 0 ? ', '.$viewer['unreadCount'].' belum dibaca' : '' }}">
+                <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+                @if (($viewer['unreadCount'] ?? 0) > 0)<span class="ps-header__dot" aria-hidden="true"></span>@endif
+            </a>
+        @endif
     </div>
     <form class="ps-search" id="ps-search" method="GET" action="{{ route('public.program') }}" role="search" hidden>
         <span class="material-symbols-outlined" aria-hidden="true">search</span>

@@ -90,12 +90,31 @@
 .ps-header__brand {
     display: inline-flex;
     align-items: center;
+    flex: 1;
     min-width: 0;
     text-decoration: none;
 }
 
+/* Penanda mitra di samping logo, seperti beranda organisasi pada mockup. */
+.ps-header__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #e9f8ee;
+    color: var(--ps-secondary);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.ps-header__pill .material-symbols-outlined {
+    font-size: 14px;
+}
+
 .ps-header__brand img {
-    height: 32px;
+    height: 40px;
     width: auto;
     object-fit: contain;
 }
@@ -124,6 +143,22 @@
     color: var(--ps-on-surface-variant);
     cursor: pointer;
     transition: background-color .15s ease, color .15s ease;
+}
+
+.ps-header__action {
+    position: relative;
+    text-decoration: none;
+}
+
+.ps-header__dot {
+    position: absolute;
+    top: 8px;
+    right: 9px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--ps-surface);
+    border-radius: 999px;
+    background: var(--ps-primary);
 }
 
 .ps-header__action:hover,

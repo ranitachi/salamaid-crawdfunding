@@ -5,7 +5,7 @@
 <div class="ph-home">
 
     @if ($heroSlides->isNotEmpty())
-        <section class="ph-hero" aria-label="Kampanye prioritas" data-ph-carousel>
+        <section class="ph-hero" aria-label="Sorotan kampanye" data-ph-carousel>
             <div class="ph-hero__track" data-ph-carousel-track>
                 @foreach ($heroSlides as $slide)
                     <a class="ph-hero__slide" href="{{ route('public.campaigns.show', $slide->slug) }}">
@@ -38,23 +38,60 @@
         </section>
     @endif
 
-    <section class="ph-actions" aria-label="Akses cepat">
-        <a class="ph-action" href="{{ route('public.program') }}">
-            <span class="ph-action__icon material-symbols-outlined" aria-hidden="true">grid_view</span>
-            <small>Semua<br>Program</small>
-        </a>
-        <a class="ph-action" href="{{ route('public.organizations.index') }}">
-            <span class="ph-action__icon ph-action__icon--teal material-symbols-outlined" aria-hidden="true">domain</span>
-            <small>Lembaga<br>Terverifikasi</small>
-        </a>
-        <a class="ph-action" href="{{ route('public.partner.register') }}">
-            <span class="ph-action__icon ph-action__icon--amber material-symbols-outlined" aria-hidden="true">volunteer_activism</span>
-            <small>Galang<br>Dana</small>
-        </a>
-        <a class="ph-action" href="{{ route('public.help') }}">
-            <span class="ph-action__icon ph-action__icon--green material-symbols-outlined" aria-hidden="true">support_agent</span>
-            <small>Pusat<br>Bantuan</small>
-        </a>
+    @php($wallet = $viewer['wallet'] ?? null)
+
+    @if ($wallet)
+        <section class="ph-wallet" aria-label="{{ $wallet['eyebrow'] }}">
+            <div class="ph-wallet__head">
+                <span class="ph-wallet__mark material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+                <span class="ph-wallet__text">
+                    <small>{{ $wallet['eyebrow'] }}</small>
+                    <strong>Rp {{ number_format($wallet['amount'], 0, ',', '.') }}</strong>
+                </span>
+            </div>
+            <p class="ph-wallet__caption">{{ $wallet['caption'] }}</p>
+            <div class="ph-actions">
+                @foreach ($wallet['actions'] as $action)
+                    <a class="ph-action" href="{{ $action['url'] }}">
+                        <span class="ph-action__icon {{ $action['tint'] ? 'ph-action__icon--'.$action['tint'] : '' }} material-symbols-outlined" aria-hidden="true">{{ $action['icon'] }}</span>
+                        <small>{{ $action['label'] }}</small>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @else
+        <section class="ph-actions" aria-label="Akses cepat">
+            <a class="ph-action" href="{{ route('public.program') }}">
+                <span class="ph-action__icon material-symbols-outlined" aria-hidden="true">grid_view</span>
+                <small>Semua<br>Program</small>
+            </a>
+            <a class="ph-action" href="{{ route('public.organizations.index') }}">
+                <span class="ph-action__icon ph-action__icon--teal material-symbols-outlined" aria-hidden="true">domain</span>
+                <small>Lembaga<br>Terverifikasi</small>
+            </a>
+            <a class="ph-action" href="{{ route('public.partner.register') }}">
+                <span class="ph-action__icon ph-action__icon--amber material-symbols-outlined" aria-hidden="true">volunteer_activism</span>
+                <small>Galang<br>Dana</small>
+            </a>
+            <a class="ph-action" href="{{ route('public.help') }}">
+                <span class="ph-action__icon ph-action__icon--green material-symbols-outlined" aria-hidden="true">support_agent</span>
+                <small>Pusat<br>Bantuan</small>
+            </a>
+        </section>
+    @endif
+
+    <section class="ph-section" aria-label="Kampanye prioritas">
+        <div class="ph-section__head">
+            <h2>Kampanye prioritas</h2>
+            <a href="{{ route('public.program') }}">Lihat semua <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
+        </div>
+        <div class="public-priority-row ph-rail">
+            @forelse ($featured as $campaign)
+                @include('public.sections.campaign-rail-card', ['campaign' => $campaign])
+            @empty
+                <p class="ph-empty">Belum ada kampanye prioritas yang tayang.</p>
+            @endforelse
+        </div>
     </section>
 
     @if ($categories->isNotEmpty())
@@ -74,20 +111,6 @@
             </div>
         </section>
     @endif
-
-    <section class="ph-section" aria-label="Kampanye prioritas">
-        <div class="ph-section__head">
-            <h2>Kampanye prioritas</h2>
-            <a href="{{ route('public.program') }}">Lihat semua <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
-        </div>
-        <div class="public-priority-row ph-rail">
-            @forelse ($featured as $campaign)
-                @include('public.sections.campaign-rail-card', ['campaign' => $campaign])
-            @empty
-                <p class="ph-empty">Belum ada kampanye prioritas yang tayang.</p>
-            @endforelse
-        </div>
-    </section>
 
     <section class="ph-section" aria-label="Program pilihan">
         <div class="ph-section__head">
