@@ -11,8 +11,11 @@
         </div>
     </section>
 
+    <div class="ph-label">
+        <h2>Manfaat menjadi mitra</h2>
+        <span>3 manfaat</span>
+    </div>
     <section class="ph-panel">
-        <div class="ph-panel__head"><h3>Manfaat menjadi mitra</h3><span class="ph-panel__pill">3 manfaat</span></div>
         <ul class="ph-details ph-details--icons">
             <li><span class="material-symbols-outlined" aria-hidden="true">campaign</span><span><b>Kelola kampanye</b><small>Buat dan kelola program kebaikan lembaga melalui satu dashboard.</small></span></li>
             <li><span class="material-symbols-outlined" aria-hidden="true">visibility</span><span><b>Bangun kepercayaan</b><small>Tampilkan profil lembaga, perkembangan program, dan transparansi penggunaan dana.</small></span></li>
@@ -20,8 +23,10 @@
         </ul>
     </section>
 
+    <div class="ph-label">
+        <h2>Syarat umum</h2>
+    </div>
     <section class="ph-panel">
-        <div class="ph-panel__head"><h3>Syarat umum</h3></div>
         <ul class="php-check">
             <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Profil dan identitas lembaga yang dapat diverifikasi.</li>
             <li><span class="material-symbols-outlined" aria-hidden="true">check_circle</span>Data penanggung jawab dan kontak yang aktif.</li>
@@ -30,8 +35,11 @@
         </ul>
     </section>
 
+    <div class="ph-label">
+        <h2>Proses verifikasi</h2>
+        <span>3 langkah</span>
+    </div>
     <section class="ph-panel">
-        <div class="ph-panel__head"><h3>Proses verifikasi</h3><span class="ph-panel__pill">3 langkah</span></div>
         <ol class="php-steps">
             <li><b>Daftar</b><small>Isi data dasar lembaga dan penanggung jawab.</small></li>
             <li><b>Ditinjau</b><small>Tim Salamaid memeriksa kelengkapan dan kesesuaian data.</small></li>
@@ -39,8 +47,10 @@
         </ol>
     </section>
 
+    <div class="ph-label">
+        <h2>Pertanyaan umum</h2>
+    </div>
     <section class="ph-panel" id="faq">
-        <div class="ph-panel__head"><h3>Pertanyaan umum</h3></div>
         <div class="ph-faq">
             <details><summary>Berapa lama proses verifikasi?</summary><p>Waktu verifikasi bergantung pada kelengkapan data. Status pengajuan dapat dipantau melalui halaman cek status.</p></details>
             <details><summary>Apakah individu bisa menggalang dana sendiri?</summary><p>Tidak. Penggalangan dana hanya dapat dikelola oleh lembaga yang telah diverifikasi Salamaid.</p></details>

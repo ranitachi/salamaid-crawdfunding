@@ -1435,6 +1435,42 @@ span.ph-topbar__icon {
     text-decoration: none;
 }
 
+/* ------------------------------------------------------------- label seksi */
+
+/*
+ * Pola akun pada mockup Stitch: label seksi berada di atas kartu, bukan di
+ * dalamnya. Kiri judul, kanan tautan atau keterangan singkat berwarna primer.
+ */
+.ph-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ps-space-sm);
+    margin-bottom: calc(var(--ps-space-sm) - var(--ps-space-md));
+    padding: 0 var(--ps-space-xs);
+}
+
+.ph-label h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+
+.ph-label > a,
+.ph-label > span {
+    flex-shrink: 0;
+    color: var(--ps-primary);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.ph-label > a:hover,
+.ph-label > a:focus {
+    text-decoration: underline;
+}
+
 /* ----------------------------------------------------------------- formulir */
 
 .ph-form {

@@ -26,8 +26,11 @@
         <div><span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span><span><b>{{ number_format($pendingDonationCount, 0, ',', '.') }}</b><small>Menunggu pembayaran</small></span></div>
     </section>
 
+    <div class="ph-label">
+        <h2>Aktivitas kebaikan</h2>
+        <a href="{{ route('public.donations') }}">Lihat semua</a>
+    </div>
     <section class="ph-panel">
-        <div class="ph-panel__head"><h3>Aktivitas kebaikan</h3><a class="ph-panel__link" href="{{ route('public.donations') }}">Lihat semua</a></div>
         <nav class="ph-rows">
             <a href="{{ route('public.donations') }}">
                 <span class="ph-rows__icon ph-rows__icon--primary material-symbols-outlined" aria-hidden="true">volunteer_activism</span>
@@ -42,8 +45,11 @@
         </nav>
     </section>
 
+    <div class="ph-label">
+        <h2>Data pribadi</h2>
+        <span>Aman &amp; privat</span>
+    </div>
     <section class="ph-panel" id="edit-profile">
-        <div class="ph-panel__head"><h3>Data pribadi</h3><span class="ph-panel__pill">Privat</span></div>
         <form class="ph-form" method="POST" action="{{ route('public.account.profile.update') }}">
             @csrf
             @method('PUT')
@@ -57,8 +63,10 @@
         </form>
     </section>
 
+    <div class="ph-label">
+        <h2>Seputar Salamaid</h2>
+    </div>
     <section class="ph-panel">
-        <div class="ph-panel__head"><h3>Seputar Salamaid</h3></div>
         <nav class="ph-rows">
             <a href="{{ route('public.account.help') }}"><span class="ph-rows__icon material-symbols-outlined" aria-hidden="true">quiz</span><span><b>Pusat bantuan</b><small>Jawaban seputar donasi dan pembayaran</small></span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
             <a href="{{ route('public.account.privacy') }}"><span class="ph-rows__icon material-symbols-outlined" aria-hidden="true">shield</span><span><b>Keamanan dan privasi</b><small>Data Anda hanya digunakan untuk layanan Salamaid</small></span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
