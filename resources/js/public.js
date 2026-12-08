@@ -206,3 +206,20 @@ document.querySelectorAll('[data-copy]').forEach((button) => {
         }
     });
 });
+
+// Ringkasan checkout mengikuti nominal yang sedang dipilih.
+(() => {
+    const amount = document.querySelector('#public-amount');
+    const total = document.querySelector('[data-checkout-total]');
+    if (!amount || !total) return;
+
+    const format = new Intl.NumberFormat('id-ID');
+    const render = () => {
+        const value = Number.parseInt(amount.value, 10);
+        total.textContent = Number.isFinite(value) && value > 0 ? `Rp ${format.format(value)}` : 'Belum dipilih';
+    };
+
+    document.querySelectorAll('input[name="amount_preset"]').forEach((input) => input.addEventListener('change', render));
+    document.querySelector('#public-amount-custom')?.addEventListener('input', render);
+    render();
+})();

@@ -745,6 +745,12 @@
     text-align: center;
 }
 
+span.ph-topbar__icon {
+    border-color: transparent;
+    background: transparent;
+    color: var(--ps-outline);
+}
+
 .ph-topbar__icon,
 .phd-toolbar__icon {
     display: grid;
@@ -1415,7 +1421,7 @@
     backdrop-filter: blur(16px);
 }
 
-.ph-sticky button,
+.ph-sticky button:not(.ph-sticky__submit),
 .phd-sticky button {
     display: grid;
     width: 44px;
@@ -1872,7 +1878,7 @@
     background: var(--ps-primary);
 }
 
-.ph-sticky__submit {
+.ph-sticky .ph-sticky__submit {
     display: inline-flex;
     white-space: nowrap;
     align-items: center;
@@ -2067,7 +2073,16 @@
 }
 
 .phc-summary b {
-    font-size: 15px;
+    flex-shrink: 0;
+    font-size: 17px;
+    white-space: nowrap;
+}
+
+/* Baris biaya bukan nominal, jadi tampil lebih tenang daripada total donasi. */
+.phc-summary > div + div b {
+    color: var(--ps-on-surface-variant);
+    font-size: 13px;
+    font-weight: 600;
 }
 
 .phc-summary small {
@@ -2987,5 +3002,121 @@
 
     .php-hero h1 {
         font-size: 28px;
+    }
+}
+
+
+
+/* ==========================================================================
+   Polesan bersama: elevasi kartu, ukuran tombol aksi, state hover dan fokus.
+   Semuanya dilingkup .ps-body agar layout lama (?ui=lama) tidak ikut berubah.
+   ========================================================================== */
+
+/* Elevasi lembut yang sama dengan .ph-card pada beranda dan katalog. */
+.ph-panel,
+.phd-card,
+.phd-org,
+.phd-funding,
+.phd-presets,
+.phc-campaign,
+.pho-card,
+.phm-row,
+.phi-card,
+.pha-identity,
+.php-admin,
+.phauth-card {
+    box-shadow: 0 1px 6px rgb(0 0 0 / 4%);
+}
+
+/* Tombol aksi utama: tinggi sentuh 44px, bukan pil kecil seperti di kartu. */
+.ph-form > .ph-button,
+.ph-form > button.ph-button,
+.ph-panel > .ph-button,
+.phs-actions .ph-button,
+.php-hero__actions .ph-button,
+.pha-guest .ph-button,
+.phauth-card .ph-button {
+    min-height: 44px;
+    padding-inline: 20px;
+    font-size: 14px;
+}
+
+.phs-actions .ph-button,
+.ph-form > .ph-button,
+.ph-form > button.ph-button {
+    width: 100%;
+}
+
+@media (hover: hover) {
+    .pho-card:hover,
+    .phm-row:hover,
+    .phi-card:hover {
+        border-color: var(--ps-outline);
+    }
+
+    .ph-button:hover {
+        background: var(--ps-primary-container);
+    }
+
+    .ph-button--ghost:hover {
+        border-color: var(--ps-primary);
+        background: var(--ps-surface-low);
+        color: var(--ps-primary);
+    }
+
+    .pha-logout button:hover {
+        border-color: var(--ps-primary);
+        background: #ffeceb;
+    }
+}
+
+/* Cincin fokus seragam untuk navigasi papan ketik. */
+.ps-body :focus-visible {
+    outline: 2px solid var(--ps-primary);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Lebar baca di layar besar.
+   Halaman satu kolom (detail, formulir, akun, informasi) dibatasi dan
+   dipusatkan agar baris teks dan kolom isian tidak melebar sampai 1120px.
+   Halaman berbasis grid atau rail (beranda, katalog, daftar lembaga)
+   tetap memakai lebar kontainer penuh.
+   ========================================================================== */
+
+@media (min-width: 1024px) {
+    .phd,
+    .phc,
+    .phs,
+    .phm,
+    .pha,
+    .phi,
+    .phinfo,
+    .phauth {
+        width: 100%;
+        max-width: var(--ps-measure);
+        margin-inline: auto;
+    }
+
+    .phg,
+    .php {
+        width: 100%;
+        max-width: var(--ps-measure-wide);
+        margin-inline: auto;
+    }
+
+    /* Formulir mitra tetap lebih sempit daripada halaman informasi mitra. */
+    .php--narrow {
+        max-width: 640px;
+    }
+
+    .ph-sticky,
+    .phd-sticky {
+        width: min(100%, calc(var(--ps-measure) + var(--ps-gutter) * 2));
+    }
+
+    .ph-topbar h1,
+    .phd-toolbar h1 {
+        font-size: 17px;
     }
 }

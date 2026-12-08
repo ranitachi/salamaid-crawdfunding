@@ -35,6 +35,9 @@
     --ps-header-height: 64px;
     --ps-tabbar-height: 72px;
     --ps-container: 1120px;
+    /* Lebar baca nyaman untuk halaman satu kolom (formulir, detail, informasi). */
+    --ps-measure: 760px;
+    --ps-measure-wide: 900px;
 }
 
 .ps-body {
