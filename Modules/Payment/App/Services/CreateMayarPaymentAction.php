@@ -39,6 +39,8 @@ class CreateMayarPaymentAction
         return Payment::updateOrCreate(
             ['donation_id' => $donation->id],
             [
+                'payable_type' => 'donation',
+                'payable_id' => $donation->id,
                 'provider' => 'mayar',
                 'order_id' => $transactionId,
                 'channel_code' => 'mayar_checkout',

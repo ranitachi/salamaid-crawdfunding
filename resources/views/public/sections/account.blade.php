@@ -32,13 +32,18 @@
     </div>
     <section class="ph-panel">
         <nav class="ph-rows">
+            <a href="{{ route('public.wallet') }}">
+                <span class="ph-rows__icon ph-rows__icon--primary material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+                <span><b>Saku Kebaikan</b><small>Saldo dan riwayat mutasi</small></span>
+                <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+            </a>
             <a href="{{ route('public.donations') }}">
-                <span class="ph-rows__icon ph-rows__icon--primary material-symbols-outlined" aria-hidden="true">volunteer_activism</span>
+                <span class="ph-rows__icon ph-rows__icon--secondary material-symbols-outlined" aria-hidden="true">volunteer_activism</span>
                 <span><b>Donasi saya</b><small>Riwayat donasi dan bukti pembayaran</small></span>
                 <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
             </a>
             <a href="{{ route('public.inbox') }}">
-                <span class="ph-rows__icon ph-rows__icon--secondary material-symbols-outlined" aria-hidden="true">inbox</span>
+                <span class="ph-rows__icon material-symbols-outlined" aria-hidden="true">inbox</span>
                 <span><b>Inbox &amp; notifikasi</b><small>{{ number_format($unreadCount, 0, ',', '.') }} notifikasi belum dibaca</small></span>
                 <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
             </a>

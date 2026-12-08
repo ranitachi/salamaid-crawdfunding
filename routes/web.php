@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PublicSite\CampaignController;
 use App\Http\Controllers\PublicSite\PaymentStatusController;
 use App\Http\Controllers\PublicSite\PublicAccountController;
+use App\Http\Controllers\PublicSite\PublicWalletController;
 use App\Http\Controllers\PublicSite\PublicAuthController;
 use App\Http\Controllers\PublicSite\PublicSeoController;
 use App\Http\Controllers\PublicSite\OrganizationController;
@@ -63,6 +64,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/inbox/{notification}', [PublicAccountController::class, 'showNotification'])->name('public.inbox.show');
     Route::post('/inbox/{notification}/read', [PublicAccountController::class, 'markRead'])->name('public.inbox.read');
     Route::get('/account', [PublicAccountController::class, 'account'])->name('public.account');
+    Route::get('/account/saku', [PublicWalletController::class, 'show'])->name('public.wallet');
+    Route::post('/account/saku/isi', [PublicWalletController::class, 'topup'])->name('public.wallet.topup');
     Route::put('/account/profile', [PublicAccountController::class, 'updateProfile'])->name('public.account.profile.update');
     Route::get('/account/help', [PublicAccountController::class, 'help'])->name('public.account.help');
     Route::get('/account/privacy', [PublicAccountController::class, 'privacy'])->name('public.account.privacy');

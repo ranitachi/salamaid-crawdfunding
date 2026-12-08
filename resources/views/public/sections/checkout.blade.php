@@ -3,6 +3,7 @@
     $organization = $campaign->organization;
     $selectedAmount = (int) old('amount', request()->integer('amount') ?: 50000);
     $presets = [10000, 25000, 50000, 100000];
+    $walletBalance = auth()->check() ? app(\Modules\Donation\App\Services\WalletService::class)->balance(auth()->user()) : 0;
 @endphp
 
 <section class="phc">
@@ -85,11 +86,20 @@
 
         <fieldset class="ph-panel">
             <legend class="ph-form__legend">Metode pembayaran</legend>
-            <div class="phc-method is-primary">
-                <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+            @if ($walletBalance > 0)
+                <label class="phc-method phc-method--choice">
+                    <input type="radio" name="payment_method" value="wallet" @checked(old('payment_method') === 'wallet')>
+                    <span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+                    <span><b>Saku Kebaikan</b><small>Saldo Rp {{ number_format($walletBalance, 0, ',', '.') }} · langsung tersalurkan</small></span>
+                    <span class="ph-panel__pill">Tanpa biaya</span>
+                </label>
+            @endif
+            <label class="phc-method phc-method--choice">
+                <input type="radio" name="payment_method" value="mayar" @checked($walletBalance <= 0 || old('payment_method', 'mayar') === 'mayar')>
+                <span class="material-symbols-outlined" aria-hidden="true">credit_card</span>
                 <span><b>Mayar Checkout</b><small>Pilih QRIS, virtual account, atau e-wallet pada halaman Mayar.</small></span>
                 <span class="ph-panel__pill">Instan</span>
-            </div>
+            </label>
             @forelse ($channels as $channel)
                 <div class="phc-method">
                     <span class="material-symbols-outlined" aria-hidden="true">{{ $channel->method === 'qris' ? 'qr_code_scanner' : 'account_balance' }}</span>

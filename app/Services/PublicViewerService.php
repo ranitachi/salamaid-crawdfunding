@@ -4,21 +4,23 @@ namespace App\Services;
 
 use App\Models\User;
 use Modules\Core\Entities\Organization;
-use Modules\Donation\Entities\Donation;
+use Modules\Donation\App\Services\WalletService;
 use Modules\Operations\App\Services\Admin\PayoutBalanceService;
 
 /**
  * Konteks pengunjung untuk shell publik: identitas, jumlah notifikasi belum
  * dibaca, dan ringkasan dana yang relevan dengan perannya.
  *
- * Angka dana diambil dari data yang sudah ada. Untuk lembaga dipakai saldo
- * siap cair milik PayoutBalanceService; untuk donatur dipakai total donasi
- * berstatus paid. Aplikasi belum punya dompet/saldo titipan, jadi tidak ada
- * nilai yang dikarang di sini.
+ * Angka dana selalu berasal dari data nyata: saldo siap cair milik
+ * PayoutBalanceService untuk lembaga, dan saldo buku besar Saku Kebaikan
+ * untuk donatur.
  */
 class PublicViewerService
 {
-    public function __construct(private readonly PayoutBalanceService $balance) {}
+    public function __construct(
+        private readonly PayoutBalanceService $balance,
+        private readonly WalletService $wallet,
+    ) {}
 
     /** @return array<string, mixed> */
     public function context(?User $user): array
@@ -34,6 +36,7 @@ class PublicViewerService
             'organization' => $organization,
             'unreadCount' => $user->unreadNotifications()->count(),
             'wallet' => $organization ? $this->organizationWallet($organization) : $this->donorWallet($user),
+            'walletBalance' => $organization ? null : $this->wallet->balance($user),
         ];
     }
 
@@ -67,15 +70,15 @@ class PublicViewerService
     private function donorWallet(User $user): array
     {
         return [
-            'eyebrow' => 'Jejak kebaikan',
+            'eyebrow' => 'Saku Kebaikan',
             'title' => $user->name,
-            'amount' => (int) Donation::query()->where('user_id', $user->getKey())->where('status', 'paid')->sum('gross_amount'),
-            'caption' => 'Total donasi yang sudah tersalurkan',
+            'amount' => $this->wallet->balance($user),
+            'caption' => 'Saldo siap dipakai berdonasi tanpa isi ulang data pembayaran',
             'actions' => [
-                ['icon' => 'volunteer_activism', 'tint' => '', 'label' => 'Donasi saya', 'url' => route('public.donations')],
-                ['icon' => 'grid_view', 'tint' => 'teal', 'label' => 'Semua program', 'url' => route('public.program')],
-                ['icon' => 'mail', 'tint' => 'amber', 'label' => 'Inbox', 'url' => route('public.inbox')],
-                ['icon' => 'quiz', 'tint' => 'green', 'label' => 'Pusat bantuan', 'url' => route('public.account.help')],
+                ['icon' => 'add_circle', 'tint' => '', 'label' => 'Isi saldo', 'url' => route('public.wallet')],
+                ['icon' => 'volunteer_activism', 'tint' => 'teal', 'label' => 'Donasi saya', 'url' => route('public.donations')],
+                ['icon' => 'grid_view', 'tint' => 'amber', 'label' => 'Semua program', 'url' => route('public.program')],
+                ['icon' => 'mail', 'tint' => 'green', 'label' => 'Inbox', 'url' => route('public.inbox')],
             ],
         ];
     }

@@ -9,7 +9,7 @@ class Payment extends Model
 {
     public $incrementing = false; protected $keyType = 'string';
     protected $fillable = [
-        'donation_id','provider','order_id','channel_code','va_number','qris_payload',
+        'donation_id','payable_type','payable_id','provider','order_id','channel_code','va_number','qris_payload',
         'redirect_url','status','expired_at','paid_at','signature','raw_request_json','raw_callback_json'
     ];
     protected $casts = ['raw_request_json'=>'array','raw_callback_json'=>'array','expired_at'=>'datetime','paid_at'=>'datetime'];

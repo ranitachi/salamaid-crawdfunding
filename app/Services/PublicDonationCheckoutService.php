@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use RuntimeException;
 use Modules\Catalog\Entities\Campaign;
+use Modules\Donation\App\Services\WalletService;
 use Modules\Donation\Entities\Donation;
 use Modules\Payment\App\Services\CreateMayarPaymentAction;
 use Modules\Payment\Entities\Payment;
@@ -13,11 +15,18 @@ use Modules\Payment\Entities\PaymentChannel;
 
 class PublicDonationCheckoutService
 {
-    public function __construct(private readonly CreateMayarPaymentAction $createPayment) {}
+    public function __construct(
+        private readonly CreateMayarPaymentAction $createPayment,
+        private readonly WalletService $wallet,
+    ) {}
 
-    /** @return array{donation: Donation, payment: Payment} */
+    /** @return array{donation: Donation, payment: ?Payment} */
     public function create(Campaign $campaign, array $input): array
     {
+        if (($input['payment_method'] ?? 'mayar') === 'wallet') {
+            return ['donation' => $this->createFromWallet($campaign, $input), 'payment' => null];
+        }
+
         $gross = (int) $input['amount'];
         $feePlatform = 0;
         $feeChannel = 0;
@@ -39,6 +48,44 @@ class PublicDonationCheckoutService
         $payment = $this->createPayment->execute($donation, $input['name'], $input['email'], $input['mobile'], $statusUrl);
 
         return compact('donation', 'payment');
+    }
+
+    /**
+     * Donasi yang dibayar dari Saku Kebaikan: tidak ada pembayaran ke
+     * provider. Pendebitan saldo dan pembuatan donasi berada dalam satu
+     * transaksi supaya saldo tidak pernah berkurang tanpa donasi, atau
+     * sebaliknya.
+     */
+    private function createFromWallet(Campaign $campaign, array $input): Donation
+    {
+        $user = auth()->user();
+
+        if ($user === null) {
+            throw new RuntimeException('Saku Kebaikan hanya bisa dipakai setelah masuk akun.');
+        }
+
+        $gross = (int) $input['amount'];
+        $wallet = $this->wallet->forUser($user);
+
+        return DB::transaction(function () use ($campaign, $input, $user, $gross, $wallet) {
+            $donation = Donation::create([
+                'campaign_id' => $campaign->getKey(),
+                'user_id' => $user->getKey(),
+                'gross_amount' => $gross,
+                'fee_platform' => 0,
+                'fee_channel' => 0,
+                'net_amount' => $gross,
+                'method' => 'wallet',
+                'anonymous' => (bool) ($input['anonymous'] ?? false),
+                'message' => $input['message'] ?? null,
+                'status' => 'paid',
+                'paid_at' => now(),
+            ]);
+
+            $this->wallet->debit($wallet, $gross, 'donation', 'donation', (string) $donation->getKey());
+
+            return $donation;
+        });
     }
 
     public function campaign(string $slug): ?Campaign

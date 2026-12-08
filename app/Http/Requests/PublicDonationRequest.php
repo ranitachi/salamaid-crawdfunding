@@ -17,6 +17,7 @@ class PublicDonationRequest extends FormRequest
             'amount' => ['required', 'integer', 'min:1000', 'max:1000000000'],
             'anonymous' => ['nullable', 'boolean'],
             'message' => ['nullable', 'string', 'max:280'],
+            'payment_method' => ['nullable', 'in:mayar,wallet'],
         ];
     }
 }

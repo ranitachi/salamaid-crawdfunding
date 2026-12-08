@@ -1506,6 +1506,78 @@ span.ph-topbar__icon {
     box-shadow: none;
 }
 
+/* ----------------------------------------------------- mutasi Saku Kebaikan */
+
+.phw {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ps-space-md);
+}
+
+.phw-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 11px 0;
+}
+
+.phw-row + .phw-row {
+    border-top: 1px solid var(--ps-outline-variant);
+}
+
+.phw-row__icon {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--ps-surface-container);
+    color: var(--ps-on-surface-variant);
+    font-size: 19px;
+}
+
+.phw-row__text {
+    min-width: 0;
+    flex: 1;
+}
+
+.phw-row__text b {
+    display: block;
+    font-size: 14px;
+}
+
+.phw-row__text small {
+    display: block;
+    color: var(--ps-on-surface-variant);
+    font-size: 11px;
+}
+
+.phw-row__amount {
+    flex-shrink: 0;
+    text-align: right;
+}
+
+.phw-row__amount b {
+    display: block;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.phw-row__amount b.is-credit {
+    color: var(--ps-secondary);
+}
+
+.phw-row__amount b.is-debit {
+    color: var(--ps-on-surface);
+}
+
+.phw-row__amount small {
+    color: var(--ps-on-surface-variant);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
 /* ------------------------------------------------------------- label seksi */
 
 /*
@@ -2096,6 +2168,23 @@ span.ph-topbar__icon {
 
 .phc-method + .phc-method {
     margin-top: var(--ps-space-sm);
+}
+
+/* Metode pembayaran yang bisa dipilih. */
+.phc-method--choice {
+    cursor: pointer;
+}
+
+.phc-method--choice input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: var(--ps-primary);
+}
+
+.phc-method--choice:has(input:checked) {
+    border-color: var(--ps-primary);
+    background: color-mix(in srgb, var(--ps-primary) 6%, transparent);
 }
 
 .phc-method.is-primary {

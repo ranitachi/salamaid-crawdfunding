@@ -84,6 +84,12 @@ class CampaignController
             return back()->withInput()->with('error', 'Pembayaran belum dapat dibuat. Silakan coba lagi.');
         }
 
+        if ($result['payment'] === null) {
+            return redirect()
+                ->route('public.receipt', $result['donation'])
+                ->with('status_message', 'Donasi berhasil dibayar dari Saku Kebaikan.');
+        }
+
         return redirect()->away($result['payment']->redirect_url);
     }
 }

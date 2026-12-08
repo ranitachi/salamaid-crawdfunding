@@ -23,7 +23,7 @@ class PublicViewerContextTest extends TestCase
             ->assertSee('ph-actions', false);
     }
 
-    public function test_donor_sees_their_settled_donation_total(): void
+    public function test_donor_sees_their_wallet_balance(): void
     {
         $organization = Organization::create(['slug' => 'viewer-org', 'name' => 'Viewer Org', 'status' => 'verified', 'verified_at' => now()]);
         $campaign = Campaign::create([
@@ -35,17 +35,20 @@ class PublicViewerContextTest extends TestCase
             'role' => 'user', 'is_active' => true, 'email_verified_at' => now(),
         ]);
         Donation::create(['campaign_id' => $campaign->id, 'user_id' => $donor->id, 'gross_amount' => 75000, 'net_amount' => 70000, 'method' => 'mayar', 'status' => 'paid']);
-        Donation::create(['campaign_id' => $campaign->id, 'user_id' => $donor->id, 'gross_amount' => 50000, 'net_amount' => 45000, 'method' => 'mayar', 'status' => 'pending']);
+
+        $walletService = app(\Modules\Donation\App\Services\WalletService::class);
+        $wallet = $walletService->forUser($donor);
+        $walletService->credit($wallet, 120000, 'topup', 'payment', (string) \Illuminate\Support\Str::uuid());
 
         $context = app(PublicViewerService::class)->context($donor->fresh());
 
-        $this->assertSame('Jejak kebaikan', $context['wallet']['eyebrow']);
-        $this->assertSame(75000, $context['wallet']['amount'], 'Hanya donasi berstatus paid yang dihitung.');
+        $this->assertSame('Saku Kebaikan', $context['wallet']['eyebrow']);
+        $this->assertSame(120000, $context['wallet']['amount'], 'Kartu menampilkan saldo dompet, bukan total donasi.');
 
         $this->actingAs($donor)->get(route('public.home'))
             ->assertOk()
             ->assertSee('ph-wallet', false)
-            ->assertSee('Rp 75.000');
+            ->assertSee('Rp 120.000');
     }
 
     public function test_organization_admin_sees_payout_balance(): void
