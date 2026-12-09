@@ -66,6 +66,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/account', [PublicAccountController::class, 'account'])->name('public.account');
     Route::get('/account/saku', [PublicWalletController::class, 'show'])->name('public.wallet');
     Route::post('/account/saku/isi', [PublicWalletController::class, 'topup'])->name('public.wallet.topup');
+    Route::post('/account/saku/rekening', [PublicWalletController::class, 'storeBankAccount'])->name('public.wallet.bank-accounts.store');
+    Route::post('/account/saku/tarik', [PublicWalletController::class, 'requestWithdrawal'])->name('public.wallet.withdrawals.store');
     Route::put('/account/profile', [PublicAccountController::class, 'updateProfile'])->name('public.account.profile.update');
     Route::get('/account/help', [PublicAccountController::class, 'help'])->name('public.account.help');
     Route::get('/account/privacy', [PublicAccountController::class, 'privacy'])->name('public.account.privacy');

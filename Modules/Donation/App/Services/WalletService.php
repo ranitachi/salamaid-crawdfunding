@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Donation\App\Exceptions\WalletException;
 use Modules\Donation\Entities\Wallet;
 use Modules\Donation\Entities\WalletEntry;
+use Modules\Donation\Entities\WalletWithdrawal;
 
 /**
  * Satu-satunya pintu untuk mengubah saldo dompet.
@@ -20,6 +21,10 @@ use Modules\Donation\Entities\WalletEntry;
  * sumber yang sama tidak pernah menghasilkan dua entri, dijaga indeks unik
  * (source_type, source_id, type). Ini penting karena webhook provider dapat
  * terkirim berulang.
+ *
+ * Penarikan yang sedang diproses menahan dana. Karena itu pengurangan saldo
+ * diukur terhadap saldo tersedia, bukan saldo total; tanpa itu pengguna bisa
+ * membelanjakan uang yang sudah diajukan untuk ditarik.
  */
 class WalletService
 {
@@ -31,6 +36,28 @@ class WalletService
     public function balance(User $user): int
     {
         return (int) (Wallet::query()->where('user_id', $user->getKey())->value('balance_cached') ?? 0);
+    }
+
+    /** Dana yang sedang ditahan oleh penarikan berjalan. */
+    public function reservedAmount(Wallet $wallet): int
+    {
+        $rows = WalletWithdrawal::query()
+            ->where('wallet_id', $wallet->getKey())
+            ->whereIn('status', WalletWithdrawal::HOLDING_STATUSES)
+            ->get(['amount', 'fee']);
+
+        return (int) $rows->sum(fn (WalletWithdrawal $row) => $row->heldAmount());
+    }
+
+    /** Saldo yang benar-benar bisa dibelanjakan atau ditarik. */
+    public function availableAmount(Wallet $wallet): int
+    {
+        return max(0, (int) $wallet->balance_cached - $this->reservedAmount($wallet));
+    }
+
+    public function availableForUser(User $user): int
+    {
+        return $this->availableAmount($this->forUser($user));
     }
 
     /** Menambah saldo, mis. hasil top up yang sudah dibayar. */
@@ -88,6 +115,13 @@ class WalletService
 
             if ($after < 0) {
                 throw WalletException::insufficientBalance($locked->balance_cached, abs($signedAmount));
+            }
+
+            // Pengurangan diukur terhadap saldo tersedia. Pelunasan penarikan
+            // sudah melepas penahanannya sendiri sebelum memanggil debit,
+            // sehingga dana yang ditahan tidak terhitung dua kali.
+            if ($signedAmount < 0 && $this->availableAmount($locked) + $signedAmount < 0) {
+                throw WalletException::insufficientBalance($this->availableAmount($locked), abs($signedAmount));
             }
 
             try {
