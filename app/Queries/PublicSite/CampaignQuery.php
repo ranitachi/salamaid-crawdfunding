@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
 use Modules\Catalog\Entities\Campaign;
+use Modules\Donation\Entities\Donation;
 use Modules\Core\Entities\Category;
 
 class CampaignQuery
@@ -91,6 +92,39 @@ class CampaignQuery
         if (! Schema::hasTable('categories') || ! Schema::hasTable('campaigns')) return collect();
 
         return Category::query()->active()->whereHas('campaigns', fn (Builder $campaign) => $campaign->where('status', 'published'))->orderBy('name')->get(['id', 'name', 'slug', 'icon']);
+    }
+
+    /**
+     * Ringkasan keuangan kampanye untuk tab Alokasi Dana.
+     *
+     * "Sudah dicairkan" memakai laporan dana yang sudah dipublikasikan, bukan
+     * payout lembaga, karena payout bersifat per lembaga sedangkan angka di
+     * halaman ini harus per kampanye.
+     *
+     * @return array{collected: int, disbursed: int, remaining: int, platform_fee: int, progress: int, realized: int}
+     */
+    public function allocationSummary(Campaign $campaign): array
+    {
+        $collected = (int) ($campaign->paid_amount ?? 0);
+        $target = (int) $campaign->target_amount;
+
+        $disbursed = (int) $campaign->updates
+            ->filter(fn ($update) => $update->isFundReport())
+            ->sum('amount_used');
+
+        $platformFee = (int) Donation::query()
+            ->where('campaign_id', $campaign->getKey())
+            ->where('status', 'paid')
+            ->sum('fee_platform');
+
+        return [
+            'collected' => $collected,
+            'disbursed' => $disbursed,
+            'remaining' => max(0, $collected - $disbursed),
+            'platform_fee' => $platformFee,
+            'progress' => $target > 0 ? min(100, (int) round($collected / $target * 100)) : 0,
+            'realized' => $collected > 0 ? min(100, (int) round($disbursed / $collected * 100)) : 0,
+        ];
     }
 
     public function findPublished(string $slug): ?Campaign

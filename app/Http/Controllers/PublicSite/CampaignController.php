@@ -43,6 +43,7 @@ class CampaignController
         abort_if($campaign === null, 404);
         return view('public.campaigns.show', [
             'campaign' => $campaign,
+            'allocation' => $this->campaigns->allocationSummary($campaign),
             'description' => str($campaign->description)->squish()->limit(160),
             'ogImage' => $campaign->cover_url,
         ]);

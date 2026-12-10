@@ -768,12 +768,19 @@ span.ph-topbar__icon {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 4px 10px;
+    padding: 5px 11px;
     border-radius: 999px;
-    background: var(--ps-primary);
-    color: var(--ps-on-primary);
+    background: rgb(255 255 255 / 92%);
+    backdrop-filter: blur(8px);
+    color: var(--ps-on-surface);
     font-size: 10px;
     font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.phd-hero__tag .material-symbols-outlined {
+    color: var(--ps-primary);
 }
 
 .phd-hero__tag .material-symbols-outlined {
@@ -782,7 +789,7 @@ span.ph-topbar__icon {
 
 .phd-hero__bookmark {
     position: absolute;
-    top: 10px;
+    bottom: 10px;
     right: 10px;
     display: grid;
     width: 40px;
@@ -800,14 +807,12 @@ span.ph-topbar__icon {
     color: var(--ps-on-primary);
 }
 
-.phd-hero__foot {
+.phd-hero__verified {
     position: absolute;
+    top: 10px;
     right: 10px;
-    bottom: 10px;
-    left: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    background: #cbf5d5 !important;
+    color: #00541f !important;
 }
 
 .phd-hero__verified,
@@ -955,8 +960,9 @@ span.ph-topbar__icon {
 }
 
 .phd-funding__target b {
+    display: block;
     font-size: 15px;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .phd-funding__target small {
@@ -1360,6 +1366,320 @@ span.ph-topbar__icon {
 
 .phd-allocation__total strong {
     font-size: 16px;
+}
+
+/* ------------------------------------------------- metrik & jaminan amanah */
+
+.phd-metrics {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ps-space-sm);
+    padding-top: 2px;
+    color: var(--ps-on-surface-variant);
+    font-size: 12px;
+}
+
+.phd-metrics strong {
+    color: var(--ps-on-surface);
+}
+
+.phd-metrics span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.phd-metrics .is-urgent {
+    color: var(--ps-primary);
+    font-weight: 600;
+}
+
+.phd-metrics .material-symbols-outlined {
+    font-size: 15px;
+}
+
+.phd-assurance {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin: 0;
+    padding: 13px;
+    border-radius: var(--ps-radius-xl);
+    background: var(--ps-surface-low);
+}
+
+.phd-assurance__icon {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 999px;
+    background: #cbf5d5;
+    color: #00541f;
+    font-size: 17px;
+}
+
+.phd-assurance b {
+    display: block;
+    font-size: 13px;
+}
+
+.phd-assurance span > span,
+.phd-assurance > span {
+    color: var(--ps-on-surface-variant);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* ------------------------------------------------------ tab alokasi dana */
+
+.phd-accountability {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: var(--ps-space-md);
+    border-radius: var(--ps-radius-xl);
+    background: var(--ps-surface-lowest);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 6px 18px rgb(0 0 0 / 5%);
+}
+
+.phd-accountability__icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: var(--ps-radius-lg);
+    background: #ffdad5;
+    color: var(--ps-primary);
+    font-size: 22px;
+}
+
+.phd-accountability b {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+}
+
+.phd-accountability b .material-symbols-outlined {
+    color: var(--ps-secondary);
+    font-size: 16px;
+}
+
+.phd-accountability small {
+    display: block;
+    margin-top: 3px;
+    color: var(--ps-on-surface-variant);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.phd-bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.phd-bento > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 13px;
+    border-radius: var(--ps-radius-xl);
+    background: var(--ps-surface-lowest);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 6px 18px rgb(0 0 0 / 5%);
+}
+
+.phd-bento > div.is-muted {
+    background: var(--ps-surface-low);
+    box-shadow: none;
+}
+
+.phd-bento small {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    color: var(--ps-on-surface-variant);
+    font-size: 12px;
+}
+
+.phd-bento small .material-symbols-outlined {
+    color: var(--ps-secondary);
+    font-size: 15px;
+}
+
+.phd-bento b {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    overflow-wrap: anywhere;
+}
+
+.phd-bento b.is-primary {
+    color: var(--ps-primary);
+}
+
+.phd-bento b.is-secondary {
+    color: var(--ps-secondary);
+}
+
+.phd-bento em {
+    color: var(--ps-on-surface-variant);
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.phd-disbursement {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    overflow: hidden;
+    padding: var(--ps-space-md) var(--ps-space-md) var(--ps-space-md) 20px;
+    border-radius: var(--ps-radius-xl);
+    background: var(--ps-surface-lowest);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 6px 18px rgb(0 0 0 / 5%);
+}
+
+.phd-disbursement::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 6px;
+    background: var(--ps-primary);
+    content: '';
+}
+
+.phd-disbursement__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ps-space-sm);
+}
+
+.phd-disbursement__head b {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.phd-disbursement__tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #cbf5d5;
+    color: #00541f;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.phd-disbursement__head small {
+    display: block;
+    margin-top: 3px;
+    color: var(--ps-on-surface-variant);
+    font-size: 11px;
+}
+
+.phd-disbursement__audit {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+    padding: 4px 9px;
+    border-radius: var(--ps-radius);
+    background: var(--ps-surface-container);
+    color: var(--ps-on-surface-variant);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.phd-disbursement__audit .material-symbols-outlined {
+    color: var(--ps-secondary);
+    font-size: 14px;
+}
+
+.phd-disbursement p {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.phd-disbursement__note {
+    color: var(--ps-on-surface-variant);
+    font-size: 13px !important;
+    font-weight: 400 !important;
+}
+
+.phd-disbursement__evidence {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ps-space-sm);
+    padding: 10px 11px;
+    border-radius: var(--ps-radius);
+    background: var(--ps-surface-container);
+    color: var(--ps-primary);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.phd-disbursement__evidence > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.phd-disbursement__evidence .material-symbols-outlined {
+    flex-shrink: 0;
+    font-size: 17px;
+}
+
+.phd-thanks {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: var(--ps-space-lg) var(--ps-space-md);
+    border-radius: var(--ps-radius-xl);
+    background: linear-gradient(145deg, var(--ps-surface-lowest), var(--ps-surface-low));
+    box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 6px 18px rgb(0 0 0 / 5%);
+    text-align: center;
+}
+
+.phd-thanks__icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 999px;
+    background: #ffdad5;
+    color: var(--ps-primary);
+    font-size: 21px;
+}
+
+.phd-thanks b {
+    font-size: 15px;
+}
+
+.phd-thanks p {
+    margin: 0;
+    max-width: 34ch;
+    color: var(--ps-on-surface-variant);
+    font-size: 12px;
+    line-height: 1.6;
 }
 
 /* --------------------------------------------------------------- sticky CTA */

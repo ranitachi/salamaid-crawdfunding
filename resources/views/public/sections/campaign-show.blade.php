@@ -30,22 +30,16 @@
         @else
             <span class="phd-hero__empty material-symbols-outlined" aria-hidden="true">volunteer_activism</span>
         @endif
-        <span class="phd-hero__scrim" aria-hidden="true"></span>
         <span class="phd-hero__tag">
             <span class="material-symbols-outlined" aria-hidden="true">{{ $campaign->category?->icon ?: 'volunteer_activism' }}</span>
             {{ $campaign->category?->name ?? 'Kampanye sosial' }}
         </span>
+        @if ($organization)
+            <span class="phd-hero__verified"><span class="material-symbols-outlined" aria-hidden="true">verified</span>Terverifikasi Amanah</span>
+        @endif
         <button class="phd-hero__bookmark" type="button" data-bookmark aria-label="Simpan kampanye">
             <span class="material-symbols-outlined" aria-hidden="true">bookmark_border</span>
         </button>
-        <span class="phd-hero__foot">
-            @if ($organization)
-                <span class="phd-hero__verified"><span class="material-symbols-outlined" aria-hidden="true">verified</span>Terverifikasi Amanah Salamaid</span>
-            @endif
-            @if ($campaign->location_label)
-                <span class="phd-hero__place"><span class="material-symbols-outlined" aria-hidden="true">location_on</span>{{ $campaign->location_label }}</span>
-            @endif
-        </span>
     </section>
 
     <h2 class="phd-title">{{ $campaign->title }}</h2>
@@ -68,32 +62,34 @@
     <section class="phd-funding" aria-label="Perolehan donasi">
         <div class="phd-funding__head">
             <div>
-                <small>Dana terkumpul</small>
+                <small>Terkumpul</small>
                 <strong>Rp {{ number_format($paid, 0, ',', '.') }}</strong>
             </div>
             <div class="phd-funding__target">
-                <b>{{ $progress }}%</b>
-                <small>dari Rp {{ number_format($target, 0, ',', '.') }}</small>
+                <small>Target</small>
+                <b>Rp {{ number_format($target, 0, ',', '.') }}</b>
             </div>
         </div>
         <div class="ph-meter" role="img" aria-label="Terkumpul {{ $progress }} persen dari target">
             <span style="width:{{ $progress }}%"></span>
         </div>
-        <div class="phd-stats">
-            <div>
-                <span class="material-symbols-outlined" aria-hidden="true">group</span>
-                <span><b>{{ number_format((int) $campaign->paid_donation_count, 0, ',', '.') }}</b><small>Donatur tergabung</small></span>
-            </div>
-            <div>
-                <span class="material-symbols-outlined" aria-hidden="true">timer</span>
-                <span><b>{{ $daysLeft === null ? 'Tanpa batas' : $daysLeft.' hari' }}</b><small>Tersisa waktu</small></span>
-            </div>
+        <div class="phd-metrics">
+            <span><strong>{{ $progress }}%</strong> terpenuhi</span>
+            <span><strong>{{ number_format((int) $campaign->paid_donation_count, 0, ',', '.') }}</strong> donatur</span>
+            <span class="{{ $daysLeft !== null && $daysLeft <= 7 ? 'is-urgent' : '' }}">
+                <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                {{ $daysLeft === null ? 'Tanpa batas' : $daysLeft.' hari lagi' }}
+            </span>
         </div>
-        <p class="phd-guarantee">
-            <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
-            <span><b>Amanah 100%.</b> Dana dan laporan kampanye ditampilkan setelah melalui proses review Salamaid.</span>
-        </p>
     </section>
+
+    <p class="phd-assurance">
+        <span class="phd-assurance__icon material-symbols-outlined" aria-hidden="true">security</span>
+        <span>
+            <b>Jaminan Amanah 100% Salamaid</b>
+            Dana dan laporan kampanye ditampilkan setelah melalui proses review Salamaid.
+        </span>
+    </p>
 
     <section class="phd-presets" aria-label="Pilih nominal donasi">
         <h3>Pilih nominal kebaikan</h3>
@@ -197,31 +193,84 @@
         </section>
 
         <section class="phd-panel" id="panel-alokasi" role="tabpanel" aria-labelledby="tab-alokasi" data-ph-panel hidden>
-            <div class="phd-card">
-                @if ($reports->isNotEmpty())
-                    <div class="phd-card__head">
-                        <h3>Rincian alokasi dana</h3>
-                        <span>{{ $reports->count() }} laporan</span>
-                    </div>
-                    <ul class="phd-allocation">
-                        @foreach ($reports as $report)
-                            <li>
-                                <span>
-                                    <b>{{ $report->title }}</b>
-                                    <small>{{ $report->published_at?->format('d M Y') }}</small>
-                                </span>
-                                <strong>Rp {{ number_format((int) $report->amount_used, 0, ',', '.') }}</strong>
-                            </li>
-                        @endforeach
-                    </ul>
-                    <p class="phd-allocation__total">
-                        <span>Total dilaporkan</span>
-                        <strong>Rp {{ number_format($reportedTotal, 0, ',', '.') }}</strong>
-                    </p>
-                @else
-                    <p class="ph-empty">Laporan alokasi dana akan ditampilkan setelah dipublikasikan.</p>
-                @endif
+
+            <div class="phd-accountability">
+                <span class="phd-accountability__icon material-symbols-outlined" aria-hidden="true">verified</span>
+                <div>
+                    <b>Transparansi terverifikasi<span class="material-symbols-outlined" aria-hidden="true">check_circle</span></b>
+                    <small>Laporan dana ditampilkan setelah melewati review Salamaid, lengkap dengan bukti yang diunggah lembaga.</small>
+                </div>
             </div>
+
+            <div class="ph-label"><h2>Ringkasan finansial</h2></div>
+            <div class="phd-bento">
+                <div>
+                    <small>Total donasi masuk</small>
+                    <b>Rp {{ number_format($allocation['collected'], 0, ',', '.') }}</b>
+                    <em>{{ $allocation['progress'] }}% dari target</em>
+                </div>
+                <div>
+                    <small>Sudah disalurkan</small>
+                    <b class="is-primary">Rp {{ number_format($allocation['disbursed'], 0, ',', '.') }}</b>
+                    <em>{{ $allocation['realized'] }}% terealisasi</em>
+                </div>
+                <div>
+                    <small>Belum disalurkan<span class="material-symbols-outlined" aria-hidden="true">lock</span></small>
+                    <b>Rp {{ number_format($allocation['remaining'], 0, ',', '.') }}</b>
+                    <em>Menunggu penyaluran berikutnya</em>
+                </div>
+                <div class="is-muted">
+                    <small>Potongan platform</small>
+                    <b class="is-secondary">Rp {{ number_format($allocation['platform_fee'], 0, ',', '.') }}</b>
+                    <em>{{ $allocation['platform_fee'] === 0 ? '100% utuh ke penerima manfaat' : 'Sesuai konfigurasi Salamaid' }}</em>
+                </div>
+            </div>
+
+            <div class="ph-label">
+                <h2>Riwayat penyaluran dana</h2>
+                @if ($reports->isNotEmpty())<span>{{ $reports->count() }} laporan</span>@endif
+            </div>
+
+            @forelse ($reports as $report)
+                <article class="phd-disbursement">
+                    <div class="phd-disbursement__head">
+                        <div>
+                            <b>Rp {{ number_format((int) $report->amount_used, 0, ',', '.') }}</b>
+                            <span class="phd-disbursement__tag">Penyaluran #{{ $reports->count() - $loop->index }}</span>
+                            <small>{{ $report->published_at?->translatedFormat('d F Y · H:i') }} WIB</small>
+                        </div>
+                        <span class="phd-disbursement__audit">
+                            <span class="material-symbols-outlined" aria-hidden="true">verified</span>Tinjauan Salamaid
+                        </span>
+                    </div>
+
+                    <p>{!! nl2br(e($report->title)) !!}</p>
+                    @if (filled($report->content))<p class="phd-disbursement__note">{!! nl2br(e($report->content)) !!}</p>@endif
+
+                    @foreach ($report->attachments as $attachment)
+                        <a class="phd-disbursement__evidence" href="{{ route('public.campaigns.transparency', $campaign->slug) }}">
+                            <span><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>{{ $attachment->original_name }}</span>
+                            <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                        </a>
+                    @endforeach
+
+                    @if ($report->attachments->isEmpty() && filled($report->media_url))
+                        <a class="phd-disbursement__evidence" href="{{ $report->media_url }}" target="_blank" rel="noopener noreferrer">
+                            <span><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>Bukti penyaluran</span>
+                            <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                        </a>
+                    @endif
+                </article>
+            @empty
+                <p class="ph-empty">Laporan penyaluran dana akan tampil di sini setelah lembaga mengirimnya dan Salamaid menyetujuinya.</p>
+            @endforelse
+
+            <div class="phd-thanks">
+                <span class="phd-thanks__icon material-symbols-outlined" aria-hidden="true">favorite</span>
+                <b>Terima kasih, para penderma baik</b>
+                <p>Setiap donasi dan doa Anda menjadi harapan baru. Mari kawal kampanye ini hingga tuntas.</p>
+            </div>
+
         </section>
     </div>
 
