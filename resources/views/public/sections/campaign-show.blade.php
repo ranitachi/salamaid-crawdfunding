@@ -226,6 +226,41 @@
                 </div>
             </div>
 
+            @if ($campaign->budgetItems->isNotEmpty())
+                <div class="phd-plan">
+                    <div class="phd-plan__head">
+                        <div>
+                            <h3>Rencana vs realisasi</h3>
+                            <small>Penyaluran mengikuti pos kebutuhan yang direncanakan lembaga</small>
+                        </div>
+                        <span class="material-symbols-outlined" aria-hidden="true">donut_small</span>
+                    </div>
+
+                    @foreach ($campaign->budgetItems as $item)
+                        @php($itemRealised = $item->realisedFrom($reports))
+                        @php($itemProgress = $item->progressFrom($reports))
+                        <div class="phd-plan__item">
+                            <div class="phd-plan__row">
+                                <span>
+                                    <b>{{ $item->title }}</b>
+                                    <small>Rencana: Rp {{ number_format($item->planned_amount, 0, ',', '.') }}</small>
+                                </span>
+                                <span class="phd-plan__amount">
+                                    <b>Rp {{ number_format($itemRealised, 0, ',', '.') }}</b>
+                                    <small class="{{ $itemProgress >= 100 ? 'is-done' : ($itemRealised > 0 ? 'is-running' : 'is-idle') }}">
+                                        {{ $itemProgress >= 100 ? 'Terealisasi penuh' : ($itemRealised > 0 ? 'Sedang berjalan' : 'Belum disalurkan') }}
+                                    </small>
+                                </span>
+                            </div>
+                            <div class="ph-meter ph-meter--thin" role="img" aria-label="Pos {{ $item->title }} terealisasi {{ $itemProgress }} persen">
+                                <span class="{{ $itemProgress >= 100 ? '' : 'is-running' }}" style="width:{{ $itemProgress }}%"></span>
+                            </div>
+                            <small class="phd-plan__percent">{{ $itemProgress }}% tersalurkan</small>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
             <div class="ph-label">
                 <h2>Riwayat penyaluran dana</h2>
                 @if ($reports->isNotEmpty())<span>{{ $reports->count() }} laporan</span>@endif

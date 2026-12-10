@@ -42,6 +42,11 @@ class Campaign extends Model
     public function category(){ return $this->belongsTo(\Modules\Core\Entities\Category::class); }
     public function media(){ return $this->hasMany(CampaignMedia::class); }
     public function donations(){ return $this->hasMany(\Modules\Donation\Entities\Donation::class); }
+    public function budgetItems()
+    {
+        return $this->hasMany(\Modules\Transparency\Entities\CampaignBudgetItem::class)->orderBy('sort_order')->orderBy('created_at');
+    }
+
     public function updates(){ return $this->hasMany(\Modules\Transparency\Entities\CampaignUpdate::class); }
     public function reviewer(){ return $this->belongsTo(\App\Models\User::class, 'reviewed_by'); }
 

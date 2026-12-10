@@ -140,6 +140,7 @@ class CampaignQuery
                 'category:id,name,slug,icon',
                 'media' => fn ($media) => $media->orderBy('sort'),
                 'updates' => fn ($updates) => $updates->public()->with('attachments')->latest('published_at'),
+                'budgetItems',
             ])
             ->withSum(['donations as paid_amount' => fn (Builder $donation) => $donation->where('status', 'paid')], 'net_amount')
             ->withCount(['donations as paid_donation_count' => fn (Builder $donation) => $donation->where('status', 'paid')])

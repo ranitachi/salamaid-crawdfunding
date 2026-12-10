@@ -54,6 +54,19 @@
                     <input id="amount_used" name="amount_used" type="number" min="1" value="{{ old('amount_used') }}">
                 </div>
                 <div class="admin-field">
+                    <label for="budget_item_id">Pos anggaran (opsional)</label>
+                    <select id="budget_item_id" name="budget_item_id">
+                        <option value="">Tanpa pos anggaran</option>
+                        @foreach ($budgetItems as $item)
+                            <option value="{{ $item->id }}" data-campaign="{{ $item->campaign_id }}" @selected(old('budget_item_id') === $item->id)>
+                                {{ $item->title }} · Rp {{ number_format($item->planned_amount, 0, ',', '.') }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <small class="admin-field__hint">Menautkan laporan ke pos membuatnya terhitung pada blok Rencana vs Realisasi di halaman kampanye.</small>
+                    @error('budget_item_id')<small class="admin-field__hint">{{ $message }}</small>@enderror
+                </div>
+                <div class="admin-field">
                     <label for="payout_id">Payout terkait (opsional, harus sudah dibayar)</label>
                     <select id="payout_id" name="payout_id">
                         <option value="">Tanpa payout</option>

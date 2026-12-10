@@ -40,6 +40,12 @@ class StoreCampaignUpdateRequest extends FormRequest
             'content' => ['required', 'string', 'min:20', 'max:20000'],
             'payout_id' => ['nullable', 'uuid', "prohibited_unless:type,{$fundReport}", 'exists:payouts,id'],
             'amount_used' => ["required_if:type,{$fundReport}", "prohibited_unless:type,{$fundReport}", 'nullable', 'integer', 'min:1'],
+            // Pos anggaran opsional: laporan tanpa pos tetap terhitung pada
+            // ringkasan finansial, hanya tidak muncul di Rencana vs Realisasi.
+            'budget_item_id' => [
+                'nullable', 'uuid', "prohibited_unless:type,{$fundReport}",
+                Rule::exists('campaign_budget_items', 'id')->where('campaign_id', $this->input('campaign_id')),
+            ],
         ];
     }
 

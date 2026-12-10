@@ -13,7 +13,7 @@ class CampaignUpdate extends Model
     public $incrementing = false; protected $keyType = 'string';
 
     /** Workflow fields (status, reviewer, timestamps) are written only by CampaignUpdateReviewService. */
-    protected $fillable = ['campaign_id','type','payout_id','amount_used','title','content','media_url'];
+    protected $fillable = ['campaign_id','type','payout_id','budget_item_id','amount_used','title','content','media_url'];
 
     protected $attributes = ['type' => 'update', 'status' => 'draft'];
 
@@ -31,6 +31,8 @@ class CampaignUpdate extends Model
 
     public function campaign(){ return $this->belongsTo(\Modules\Catalog\Entities\Campaign::class); }
     public function payout(){ return $this->belongsTo(\Modules\Operations\Entities\Payout::class); }
+
+    public function budgetItem(){ return $this->belongsTo(CampaignBudgetItem::class, 'budget_item_id'); }
     public function attachments(){ return $this->hasMany(CampaignUpdateAttachment::class); }
     public function creator(){ return $this->belongsTo(\App\Models\User::class, 'created_by'); }
     public function reviewer(){ return $this->belongsTo(\App\Models\User::class, 'reviewed_by'); }

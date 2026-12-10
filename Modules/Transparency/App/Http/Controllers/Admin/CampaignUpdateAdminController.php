@@ -53,6 +53,12 @@ class CampaignUpdateAdminController extends Controller
                 ->latest('paid_at')->get(['id', 'organization_id', 'amount', 'paid_at']),
             'types' => CampaignUpdateType::options(),
             'selectedCampaign' => $request->query('campaign_id'),
+            'budgetItems' => \Modules\Transparency\Entities\CampaignBudgetItem::query()
+                ->when($request->user()->isOrganizationAdmin(), fn ($q) => $q->whereHas(
+                    'campaign',
+                    fn ($campaign) => $campaign->whereIn('organization_id', $request->user()->managedOrganizationIds()),
+                ))
+                ->orderBy('sort_order')->get(['id', 'campaign_id', 'title', 'planned_amount']),
         ]);
     }
 

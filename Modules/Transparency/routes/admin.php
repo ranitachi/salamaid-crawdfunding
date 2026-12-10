@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Transparency\App\Http\Controllers\Admin\CampaignBudgetAdminController;
 use Modules\Transparency\App\Http\Controllers\Admin\CampaignUpdateAdminController as Controller;
 
 /*
@@ -32,4 +33,17 @@ Route::middleware('admin.permission:transparency.view,transparency.review,transp
             Route::get('{update}/attachments/{attachment}', [Controller::class, 'downloadAttachment'])->name('attachments.download');
             Route::delete('{update}/attachments/{attachment}', [Controller::class, 'destroyAttachment'])->name('attachments.destroy');
         });
+    });
+
+// Rencana anggaran kampanye. Dikelola bersama laporan dana karena sumber
+// realisasinya adalah laporan itu sendiri.
+Route::middleware('admin.permission:transparency.review,transparency.manage')
+    ->whereUuid(['campaign', 'budgetItem'])
+    ->prefix('anggaran/{campaign}')
+    ->name('budget.')
+    ->group(function () {
+        Route::get('/', [CampaignBudgetAdminController::class, 'index'])->name('index');
+        Route::post('/', [CampaignBudgetAdminController::class, 'store'])->name('store');
+        Route::patch('{budgetItem}', [CampaignBudgetAdminController::class, 'update'])->name('update');
+        Route::delete('{budgetItem}', [CampaignBudgetAdminController::class, 'destroy'])->name('destroy');
     });

@@ -1535,6 +1535,119 @@ span.ph-topbar__icon {
     line-height: 1.4;
 }
 
+.phd-plan {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: var(--ps-space-md);
+    border-radius: var(--ps-radius-xl);
+    background: var(--ps-surface-lowest);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 6px 18px rgb(0 0 0 / 5%);
+}
+
+.phd-plan__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ps-space-sm);
+}
+
+.phd-plan__head h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.phd-plan__head small {
+    display: block;
+    margin-top: 2px;
+    color: var(--ps-on-surface-variant);
+    font-size: 12px;
+}
+
+.phd-plan__head > .material-symbols-outlined {
+    flex-shrink: 0;
+    color: var(--ps-outline);
+    font-size: 20px;
+}
+
+.phd-plan__item + .phd-plan__item {
+    padding-top: 14px;
+    border-top: 1px solid var(--ps-surface-container);
+}
+
+.phd-plan__row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ps-space-sm);
+    margin-bottom: 7px;
+}
+
+.phd-plan__row b {
+    display: block;
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+.phd-plan__row small {
+    display: block;
+    margin-top: 2px;
+    color: var(--ps-on-surface-variant);
+    font-size: 11px;
+}
+
+.phd-plan__amount {
+    flex-shrink: 0;
+    text-align: right;
+}
+
+.phd-plan__amount b {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.phd-plan__amount small {
+    display: inline-block;
+    margin-top: 3px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.phd-plan__amount small.is-done {
+    background: #cbf5d5;
+    color: #00541f;
+}
+
+.phd-plan__amount small.is-running {
+    background: var(--ps-tertiary-container, #ffddb8);
+    color: #653e00;
+}
+
+.phd-plan__amount small.is-idle {
+    background: var(--ps-surface-container);
+    color: var(--ps-on-surface-variant);
+}
+
+.ph-meter--thin {
+    height: 5px;
+}
+
+.ph-meter--thin span.is-running {
+    background: var(--ps-tertiary);
+}
+
+.phd-plan__percent {
+    display: block;
+    margin-top: 5px;
+    color: var(--ps-on-surface-variant);
+    font-size: 10px;
+    text-align: right;
+}
+
 .phd-disbursement {
     position: relative;
     display: flex;
