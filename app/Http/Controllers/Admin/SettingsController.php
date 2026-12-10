@@ -33,11 +33,15 @@ class SettingsController extends Controller
             $values['logo_url'] = $this->storeBrandAsset($request->file('logo'), $before['logo_url'] ?? null, 'logo');
         }
 
+        if ($request->hasFile('public_logo')) {
+            $values['public_logo_url'] = $this->storeBrandAsset($request->file('public_logo'), $before['public_logo_url'] ?? null, 'public-logo');
+        }
+
         if ($request->hasFile('favicon')) {
             $values['favicon_url'] = $this->storeBrandAsset($request->file('favicon'), $before['favicon_url'] ?? null, 'favicon');
         }
 
-        unset($values['logo'], $values['favicon']);
+        unset($values['logo'], $values['public_logo'], $values['favicon']);
         $after = $this->settings->update($values);
 
         $subject = AppSetting::query()->firstOrCreate(
@@ -70,6 +74,6 @@ class SettingsController extends Controller
     /** @param array<string, string> $values */
     private function auditValues(array $values): array
     {
-        return collect($values)->except(['logo_url', 'favicon_url'])->all();
+        return collect($values)->except(['logo_url', 'public_logo_url', 'favicon_url'])->all();
     }
 }

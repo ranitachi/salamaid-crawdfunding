@@ -38,8 +38,9 @@
 <header class="ps-header">
     <div class="ps-header__bar">
         <a class="ps-header__brand" href="{{ route('public.home') }}" aria-label="{{ $brand['app_name'] ?? 'Salamaid' }} · Beranda">
-            @if (!empty($brand['logo_url']))
-                <img src="{{ $brand['logo_url'] }}" alt="{{ $brand['app_name'] ?? 'Salamaid' }}">
+@php($shellLogo = $brand['public_logo_url'] ?? null ?: ($brand['logo_url'] ?? null))
+            @if (! empty($shellLogo))
+                <img src="{{ $shellLogo }}" alt="{{ $brand['app_name'] ?? 'Salamaid' }}">
             @else
                 <span class="ps-header__fallback">{{ $brand['brand_icon'] ?? 'S' }}</span>
             @endif

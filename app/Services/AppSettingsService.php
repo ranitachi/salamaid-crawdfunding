@@ -41,6 +41,9 @@ class AppSettingsService
         'accent_color' => '#FF806F',
         'brand_icon' => 'S',
         'logo_url' => '/icon/icon-web.png',
+        // Header publik memakai lockup mendatar (ikon + wordmark) seperti
+        // mockup; logo_url yang kotak tetap dipakai admin dan ikon aplikasi.
+        'public_logo_url' => '/icon/logo-salamaid.png',
         'favicon_url' => '/icon/salamaid-favicon.svg',
         'contact_email' => '',
         'contact_phone' => '',

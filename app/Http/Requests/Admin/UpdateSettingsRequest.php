@@ -23,8 +23,10 @@ class UpdateSettingsRequest extends FormRequest
             'brand_icon' => ['required', 'string', 'max:10'],
             // URL fields remain accepted for backward compatibility with existing settings/API clients.
             'logo_url' => ['nullable', 'url', 'max:2048'],
+            'public_logo_url' => ['nullable', 'url', 'max:2048'],
             'favicon_url' => ['nullable', 'url', 'max:2048'],
             'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'public_logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
             'favicon' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,ico,svg', 'max:512'],
             'contact_email' => ['nullable', 'email', 'max:190'],
             'contact_phone' => ['nullable', 'string', 'max:40'],

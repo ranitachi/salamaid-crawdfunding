@@ -100,6 +100,19 @@ class PublicHomeMockupParityTest extends TestCase
             ->assertDontSee('Laporan SPJ');
     }
 
+    public function test_public_header_uses_the_horizontal_lockup_and_admin_keeps_its_own(): void
+    {
+        $settings = app(\App\Services\AppSettingsService::class)->all();
+
+        $this->assertSame('/icon/logo-salamaid.png', $settings['public_logo_url'], 'Header publik memakai lockup mendatar.');
+        $this->assertNotSame($settings['public_logo_url'], $settings['logo_url'], 'Logo admin tetap terpisah.');
+
+        $this->get(route('public.home'))
+            ->assertOk()
+            ->assertSee($settings['public_logo_url'], false)
+            ->assertDontSee('src="'.$settings['logo_url'].'"', false);
+    }
+
     public function test_banner_crud_requires_the_content_permission(): void
     {
         $admin = User::create([
