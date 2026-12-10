@@ -17,6 +17,11 @@ class Kernel extends ConsoleKernel
                 ->everyFiveMinutes()
                 ->withoutOverlapping(10);
         }
+
+        // Saku Kebaikan: konsistensi buku besar diperiksa tiap jam, posisi
+        // harian dicatat pagi hari untuk dicocokkan petugas keuangan.
+        $schedule->command('wallet:check-balances')->hourly()->withoutOverlapping(5);
+        $schedule->command('wallet:reconcile')->dailyAt('03:00')->withoutOverlapping(10);
     }
 
     /**

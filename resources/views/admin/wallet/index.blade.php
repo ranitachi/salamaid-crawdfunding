@@ -13,6 +13,64 @@
         <x-admin.stat-card label="Total saldo dompet" :value="'Rp '.number_format($summary['balance'], 0, ',', '.')" icon="⇢" tone="blue" />
     </div>
 
+    @if ($inconsistent->isNotEmpty())
+        <div style="height: 20px;"></div>
+        <x-admin.data-table title="Saldo tidak konsisten"
+            description="Saldo dompet berbeda dari jumlah entrinya. Telusuri penyebabnya dan koreksi dengan entri reversal; jangan menimpa saldo.">
+            <thead><tr><th>Dompet</th><th>Saldo tersimpan</th><th>Jumlah entri</th><th>Selisih</th></tr></thead>
+            <tbody>
+                @foreach ($inconsistent as $row)
+                    <tr>
+                        <td><span class="admin-table__primary">{{ $row['wallet_id'] }}</span></td>
+                        <td>Rp {{ number_format($row['cached'], 0, ',', '.') }}</td>
+                        <td>Rp {{ number_format($row['ledger'], 0, ',', '.') }}</td>
+                        <td>Rp {{ number_format($row['difference'], 0, ',', '.') }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </x-admin.data-table>
+    @endif
+
+    <div style="height: 20px;"></div>
+    <x-admin.data-table title="Rekonsiliasi harian"
+        description="Sistem mengisi kewajiban ke donatur; saldo provider dibaca dari dashboard Mayar dan saldo float dari rekening koran.">
+        <thead><tr><th>Tanggal</th><th>Kewajiban</th><th>Masuk / keluar</th><th>Dana dipegang</th><th>Selisih</th><th>Catat</th></tr></thead>
+        <tbody>
+            @forelse ($reconciliations as $row)
+                @php($shortfall = $row->shortfall())
+                <tr>
+                    <td><span class="admin-table__primary">{{ $row->reconciled_on->format('d M Y') }}</span><span class="admin-table__secondary">{{ $row->ledger_consistent ? 'buku besar konsisten' : 'BUKU BESAR TIDAK KONSISTEN' }}</span></td>
+                    <td><span class="admin-table__primary">Rp {{ number_format($row->ledger_total, 0, ',', '.') }}</span><span class="admin-table__secondary">ditahan Rp {{ number_format($row->reserved_total, 0, ',', '.') }}</span></td>
+                    <td><span class="admin-table__primary">+Rp {{ number_format($row->topup_total, 0, ',', '.') }}</span><span class="admin-table__secondary">−Rp {{ number_format($row->withdrawal_total, 0, ',', '.') }}</span></td>
+                    <td>
+                        <span class="admin-table__primary">{{ $row->provider_balance === null ? '—' : 'Rp '.number_format($row->provider_balance, 0, ',', '.') }}</span>
+                        <span class="admin-table__secondary">float {{ $row->float_balance === null ? '—' : 'Rp '.number_format($row->float_balance, 0, ',', '.') }}</span>
+                    </td>
+                    <td>
+                        @if ($shortfall === null)
+                            <span class="admin-table__secondary">belum dicatat</span>
+                        @elseif ($shortfall > 0)
+                            <span class="admin-table__primary">Kurang Rp {{ number_format($shortfall, 0, ',', '.') }}</span>
+                        @else
+                            <span class="admin-table__secondary">cukup</span>
+                        @endif
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ route('admin.wallet.reconciliations.record', $row) }}" style="display:grid; gap:6px;">
+                            @csrf
+                            <input class="admin-field" type="number" name="provider_balance" min="0" placeholder="Saldo provider" value="{{ $row->provider_balance }}">
+                            <input class="admin-field" type="number" name="float_balance" min="0" placeholder="Saldo float" value="{{ $row->float_balance }}">
+                            <input class="admin-field" name="note" placeholder="Catatan" value="{{ $row->note }}">
+                            <button class="admin-button admin-button--primary" type="submit">Simpan</button>
+                        </form>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="6"><x-admin.empty-state title="Belum ada rekonsiliasi" description="Posisi harian dicatat otomatis pukul 03:00 oleh wallet:reconcile." /></td></tr>
+            @endforelse
+        </tbody>
+    </x-admin.data-table>
+
     <div style="height: 20px;"></div>
     <x-admin.data-table title="Rekening menunggu verifikasi" description="Cocokkan nama pemilik rekening dengan nama pemilik akun sebelum memverifikasi.">
         <thead><tr><th>Rekening</th><th>Pemilik akun</th><th>Diajukan</th><th></th></tr></thead>

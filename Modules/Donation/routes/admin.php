@@ -25,4 +25,5 @@ Route::middleware('admin.permission:payouts.manage')->group(function () {
     Route::post('saku/penarikan/{withdrawal}/tolak', [WalletAdminController::class, 'reject'])->name('wallet.withdrawals.reject');
     Route::post('saku/penarikan/{withdrawal}/lunas', [WalletAdminController::class, 'markPaid'])->name('wallet.withdrawals.paid');
     Route::post('saku/penarikan/{withdrawal}/gagal', [WalletAdminController::class, 'markFailed'])->name('wallet.withdrawals.failed');
+    Route::post('saku/rekonsiliasi/{reconciliation}', [WalletAdminController::class, 'recordReconciliation'])->name('wallet.reconciliations.record');
 });

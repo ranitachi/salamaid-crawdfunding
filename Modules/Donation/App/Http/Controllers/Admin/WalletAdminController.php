@@ -6,9 +6,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Modules\Donation\App\Exceptions\WalletException;
+use Modules\Donation\App\Services\WalletAuditService;
 use Modules\Donation\App\Services\WalletWithdrawalService;
 use Modules\Donation\Entities\Wallet;
 use Modules\Donation\Entities\WalletBankAccount;
+use Modules\Donation\Entities\WalletReconciliation;
 use Modules\Donation\Entities\WalletWithdrawal;
 
 /**
@@ -19,7 +21,10 @@ use Modules\Donation\Entities\WalletWithdrawal;
  */
 class WalletAdminController
 {
-    public function __construct(private readonly WalletWithdrawalService $withdrawals) {}
+    public function __construct(
+        private readonly WalletWithdrawalService $withdrawals,
+        private readonly WalletAuditService $audit,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -39,7 +44,39 @@ class WalletAdminController
                 'held' => (int) WalletWithdrawal::query()->whereIn('status', WalletWithdrawal::HOLDING_STATUSES)->sum('amount'),
                 'balance' => (int) Wallet::query()->sum('balance_cached'),
             ],
+            'reconciliations' => WalletReconciliation::query()->latest('reconciled_on')->limit(14)->get(),
+            'inconsistent' => $this->audit->inconsistentWallets(),
         ]);
+    }
+
+    /**
+     * Petugas mencatat dana yang benar-benar dipegang. Angka ini tidak bisa
+     * diambil sistem: saldo merchant dibaca dari dashboard provider dan
+     * saldo float dari rekening koran.
+     */
+    public function recordReconciliation(Request $request, WalletReconciliation $reconciliation)
+    {
+        $validated = $request->validate([
+            'provider_balance' => ['nullable', 'integer', 'min:0'],
+            'float_balance' => ['nullable', 'integer', 'min:0'],
+            'note' => ['nullable', 'string', 'max:300'],
+        ]);
+
+        $reconciliation->forceFill($validated + [
+            'checked_by' => $request->user()->getKey(),
+            'checked_at' => now(),
+        ])->save();
+
+        $shortfall = $reconciliation->shortfall();
+
+        if ($shortfall !== null && $shortfall > 0) {
+            return back()->with('status_error', sprintf(
+                'Dana yang dipegang kurang Rp%s dari kewajiban ke donatur. Hentikan penarikan dan telusuri.',
+                number_format($shortfall, 0, ',', '.'),
+            ));
+        }
+
+        return back()->with('status', 'Rekonsiliasi dicatat.');
     }
 
     public function verifyAccount(Request $request, WalletBankAccount $bankAccount)

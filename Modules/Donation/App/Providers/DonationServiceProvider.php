@@ -37,7 +37,10 @@ class DonationServiceProvider extends ServiceProvider
      */
     protected function registerCommands(): void
     {
-        // $this->commands([]);
+        $this->commands([
+            \Modules\Donation\App\Console\CheckWalletBalances::class,
+            \Modules\Donation\App\Console\ReconcileWallets::class,
+        ]);
     }
 
     /**
