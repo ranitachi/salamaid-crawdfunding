@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\RoleAdminController;
 use App\Http\Controllers\Admin\UserAdminController;
 use Illuminate\Support\Facades\Route;
 use Modules\Core\App\Http\Controllers\Admin\CategoryAdminController;
+use Modules\Core\App\Http\Controllers\Admin\PromoBannerAdminController;
 
 /*
 |--------------------------------------------------------------------------
@@ -34,6 +35,15 @@ Route::prefix('roles')->name('roles.')
     ->group(function () {
         Route::get('/', [RoleAdminController::class, 'index'])->name('index');
         Route::delete('/{role}', [RoleAdminController::class, 'destroy'])->name('destroy');
+    });
+
+Route::prefix('promo-banners')->name('promo-banners.')
+    ->middleware('admin.permission:categories.manage')
+    ->group(function () {
+        Route::get('/', [PromoBannerAdminController::class, 'index'])->name('index');
+        Route::post('/', [PromoBannerAdminController::class, 'store'])->name('store');
+        Route::patch('/{promoBanner}', [PromoBannerAdminController::class, 'update'])->name('update');
+        Route::delete('/{promoBanner}', [PromoBannerAdminController::class, 'destroy'])->name('destroy');
     });
 
 Route::prefix('categories')->name('categories.')

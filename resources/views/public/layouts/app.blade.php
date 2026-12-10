@@ -1,6 +1,6 @@
 @php($settings = app(\App\Services\AppSettingsService::class))
 @php($brand = $settings->all())
-@php($shellNavigation = $settings->publicShellNavigation())
+@php($shellNavigation = ($viewer['navigation'] ?? null) ?: $settings->publicShellNavigation())
 {{-- LAYOUT PUBLIK BARU (acuan desain Stitch Des 2026). --}}
 {{-- Layout sebelum redesign tetap tersedia di public/layouts/legacy.blade.php; aktifkan dengan ?ui=lama. --}}
 {{-- Keep Salamaid branding global; organization colors apply only on its profile page. --}}

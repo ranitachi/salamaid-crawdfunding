@@ -10,7 +10,7 @@
         @else
             <span class="material-symbols-outlined">volunteer_activism</span>
         @endif
-        <span class="ph-card__badge">{{ $campaign->category?->name ?? 'Program' }}</span>
+        <span class="ph-card__badge">{{ $badge ?? ($campaign->category?->name ?? 'Program') }}</span>
     </a>
     <div class="ph-card__body">
         <h3 class="ph-card__title">

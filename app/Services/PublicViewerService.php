@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use Modules\Core\Entities\Organization;
+use Modules\Core\Entities\PromoBanner;
 use Modules\Donation\App\Services\WalletService;
 use Modules\Operations\App\Services\Admin\PayoutBalanceService;
 
@@ -26,7 +27,14 @@ class PublicViewerService
     public function context(?User $user): array
     {
         if ($user === null) {
-            return ['authenticated' => false, 'organization' => null, 'unreadCount' => 0, 'wallet' => null];
+            return [
+                'authenticated' => false,
+                'organization' => null,
+                'unreadCount' => 0,
+                'wallet' => null,
+                'banners' => $this->banners('donor'),
+                'navigation' => null,
+            ];
         }
 
         $organization = $this->managedOrganization($user);
@@ -37,6 +45,34 @@ class PublicViewerService
             'unreadCount' => $user->unreadNotifications()->count(),
             'wallet' => $organization ? $this->organizationWallet($organization) : $this->donorWallet($user),
             'walletBalance' => $organization ? null : $this->wallet->balance($user),
+            'banners' => $this->banners($organization ? 'organization' : 'donor'),
+            'navigation' => $organization ? $this->organizationNavigation() : null,
+        ];
+    }
+
+    /** @return \Illuminate\Support\Collection<int, PromoBanner> */
+    private function banners(string $audience)
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasTable('promo_banners')) {
+            return collect();
+        }
+
+        return PromoBanner::query()->forAudience($audience)->get();
+    }
+
+    /**
+     * Admin lembaga memakai tab Pencairan, bukan Inbox, sesuai beranda
+     * organisasi pada mockup. Tab lain tetap sama.
+     *
+     * @return array<int, array{label: string, icon: string, route: string}>
+     */
+    private function organizationNavigation(): array
+    {
+        return [
+            ['label' => 'Beranda', 'icon' => 'home', 'route' => 'public.home'],
+            ['label' => 'Program', 'icon' => 'grid_view', 'route' => 'public.program'],
+            ['label' => 'Pencairan', 'icon' => 'receipt_long', 'route' => 'public.wallet'],
+            ['label' => 'Profil', 'icon' => 'domain', 'route' => 'public.account'],
         ];
     }
 
@@ -57,11 +93,13 @@ class PublicViewerService
             'title' => $organization->name,
             'amount' => $this->balance->availableAmount((string) $organization->getKey()),
             'caption' => 'Saldo siap diajukan untuk pencairan',
+            'primaryAction' => ['icon' => 'add', 'label' => 'Ajukan pencairan', 'url' => route('admin.payouts.index')],
+            'historyAction' => ['icon' => 'history', 'label' => 'Riwayat pencairan', 'url' => route('admin.payouts.index')],
             'actions' => [
                 ['icon' => 'add_circle', 'tint' => '', 'label' => 'Galang baru', 'url' => route('admin.campaigns.create')],
-                ['icon' => 'payments', 'tint' => 'teal', 'label' => 'Pencairan', 'url' => route('admin.payouts.index')],
+                ['icon' => 'payments', 'tint' => 'teal', 'label' => 'Penyaluran dana', 'url' => route('admin.payouts.index')],
                 ['icon' => 'campaign', 'tint' => 'amber', 'label' => 'Kabar terbaru', 'url' => route('admin.campaigns.index')],
-                ['icon' => 'domain', 'tint' => 'green', 'label' => 'Profil lembaga', 'url' => $organization->slug ? route('public.organizations.show', $organization->slug) : route('public.organizations.index')],
+                ['icon' => 'receipt_long', 'tint' => 'green', 'label' => 'Laporan SPJ', 'url' => route('admin.campaigns.index')],
             ],
         ];
     }
@@ -74,6 +112,8 @@ class PublicViewerService
             'title' => $user->name,
             'amount' => $this->wallet->balance($user),
             'caption' => 'Saldo siap dipakai berdonasi tanpa isi ulang data pembayaran',
+            'primaryAction' => ['icon' => 'add', 'label' => 'Isi saldo', 'url' => route('public.wallet')],
+            'historyAction' => ['icon' => 'history', 'label' => 'Mutasi saldo', 'url' => route('public.wallet')],
             'actions' => [
                 ['icon' => 'add_circle', 'tint' => '', 'label' => 'Isi saldo', 'url' => route('public.wallet')],
                 ['icon' => 'volunteer_activism', 'tint' => 'teal', 'label' => 'Donasi saya', 'url' => route('public.donations')],

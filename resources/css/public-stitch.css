@@ -1435,6 +1435,112 @@ span.ph-topbar__icon {
     text-decoration: none;
 }
 
+/* ------------------------------------------------------------ banner promo */
+
+/*
+ * Blok ajakan merah pada beranda. Isinya berasal dari tabel promo_banners
+ * yang diatur lewat admin, bukan ditanam di kode.
+ */
+.ph-promo {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--ps-radius-xl);
+}
+
+.ph-promo__track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.ph-promo__track::-webkit-scrollbar {
+    display: none;
+}
+
+.ph-promo__slide {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ps-space-md);
+    flex: 0 0 100%;
+    min-height: 136px;
+    padding: var(--ps-space-md);
+    background: var(--ps-primary);
+    background-position: center;
+    background-size: cover;
+    color: var(--ps-on-primary);
+    scroll-snap-align: start;
+}
+
+.ph-promo__slide > div {
+    min-width: 0;
+}
+
+.ph-promo__eyebrow {
+    display: inline-block;
+    margin-bottom: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 22%);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.ph-promo__slide h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    line-height: 1.3;
+}
+
+.ph-promo__slide p {
+    margin: 5px 0 0;
+    color: rgb(255 255 255 / 86%);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.ph-promo__cta {
+    flex-shrink: 0;
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: var(--ps-surface-lowest);
+    color: var(--ps-primary);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.ph-promo .ph-hero__dots {
+    position: absolute;
+    bottom: 10px;
+    left: var(--ps-space-md);
+}
+
+/* Tombol tambah dan riwayat pada kartu dana, mengikuti mockup. */
+.ph-wallet__add,
+.ph-wallet__history {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 999px;
+    text-decoration: none;
+}
+
+.ph-wallet__add {
+    background: var(--ps-primary);
+    color: var(--ps-on-primary);
+}
+
+.ph-wallet__history {
+    background: var(--ps-surface-container);
+    color: var(--ps-on-surface-variant);
+}
+
 /* --------------------------------------------------------- kartu dana (home) */
 
 /*

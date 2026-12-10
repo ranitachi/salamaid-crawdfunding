@@ -10,6 +10,7 @@
         ['label' => 'Payout', 'icon' => '⇢', 'path' => '/admin/payouts', 'match' => 'admin/payouts*', 'permissions' => ['payouts.view', 'payouts.manage']],
         ['label' => 'Rekonsiliasi payout', 'icon' => '≋', 'path' => '/admin/payouts-reconciliation', 'match' => 'admin/payouts-reconciliation', 'permissions' => ['payouts.view', 'payouts.manage']],
         ['label' => 'Saku Kebaikan', 'icon' => '◎', 'path' => '/admin/saku', 'match' => 'admin/saku*', 'permissions' => ['payouts.view', 'payouts.manage']],
+        ['label' => 'Banner promo', 'icon' => '▣', 'path' => '/admin/promo-banners', 'match' => 'admin/promo-banners*', 'permissions' => ['categories.manage']],
     ];
     $managementItems = [
         ['label' => 'Transparansi', 'icon' => '◌', 'path' => '/admin/transparency', 'match' => 'admin/transparency*', 'permissions' => ['transparency.view', 'transparency.review', 'transparency.manage']],

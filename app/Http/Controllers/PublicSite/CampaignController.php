@@ -19,6 +19,7 @@ class CampaignController
         return view('public.home', [
             'featured' => $featured,
             'heroCampaign' => $featured->first(),
+            'urgent' => $this->campaigns->urgent(),
             'categories' => $this->campaigns->categories(),
             'programs' => $this->campaigns->programsPage(6, max(1, $request->integer('program_page', 1))),
         ]);

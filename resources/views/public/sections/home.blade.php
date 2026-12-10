@@ -17,7 +17,7 @@
                         <span class="ph-hero__scrim" aria-hidden="true"></span>
                         <span class="ph-hero__tag">
                             <span class="material-symbols-outlined" aria-hidden="true">{{ $categoryIconMap[$slide->category?->icon] ?? ($slide->category?->icon ?: 'campaign') }}</span>
-                            {{ $slide->category?->name ?? 'Kampanye pilihan' }}
+                            Prioritas kebaikan
                         </span>
                         <span class="ph-hero__caption">
                             <small>{{ $slide->organization?->name ?? ($brand['app_name'] ?? 'Salamaid') }}</small>
@@ -48,6 +48,16 @@
                     <small>{{ $wallet['eyebrow'] }}</small>
                     <strong>Rp {{ number_format($wallet['amount'], 0, ',', '.') }}</strong>
                 </span>
+                @if (! empty($wallet['primaryAction']))
+                    <a class="ph-wallet__add" href="{{ $wallet['primaryAction']['url'] }}" aria-label="{{ $wallet['primaryAction']['label'] }}">
+                        <span class="material-symbols-outlined" aria-hidden="true">{{ $wallet['primaryAction']['icon'] }}</span>
+                    </a>
+                @endif
+                @if (! empty($wallet['historyAction']))
+                    <a class="ph-wallet__history" href="{{ $wallet['historyAction']['url'] }}" aria-label="{{ $wallet['historyAction']['label'] }}">
+                        <span class="material-symbols-outlined" aria-hidden="true">{{ $wallet['historyAction']['icon'] }}</span>
+                    </a>
+                @endif
             </div>
             <p class="ph-wallet__caption">{{ $wallet['caption'] }}</p>
             <div class="ph-actions">
@@ -80,16 +90,46 @@
         </section>
     @endif
 
-    <section class="ph-section" aria-label="Kampanye prioritas">
+    @php($banners = $viewer['banners'] ?? collect())
+
+    @if ($banners->isNotEmpty())
+        <section class="ph-promo" aria-label="Ajakan kebaikan" data-ph-carousel>
+            <div class="ph-promo__track" data-ph-carousel-track>
+                @foreach ($banners as $banner)
+                    <article class="ph-promo__slide" @if ($banner->image_url) style="background-image:linear-gradient(100deg, var(--ps-primary) 38%, rgb(188 0 4 / 72%)), url('{{ $banner->image_url }}');" @endif>
+                        <div>
+                            @if ($banner->eyebrow)<span class="ph-promo__eyebrow">{{ $banner->eyebrow }}</span>@endif
+                            <h2>{{ $banner->title }}</h2>
+                            @if ($banner->body)<p>{{ $banner->body }}</p>@endif
+                        </div>
+                        @if ($banner->cta_label && $banner->cta_url)
+                            <a class="ph-promo__cta" href="{{ $banner->cta_url }}">{{ $banner->cta_label }}</a>
+                        @endif
+                    </article>
+                @endforeach
+            </div>
+            @if ($banners->count() > 1)
+                <div class="ph-hero__dots" role="tablist" aria-label="Pilih ajakan">
+                    @foreach ($banners as $banner)
+                        <button type="button" role="tab" data-ph-carousel-dot="{{ $loop->index }}"
+                                aria-selected="{{ $loop->first ? 'true' : 'false' }}"
+                                aria-label="Ajakan {{ $loop->iteration }}: {{ $banner->title }}"></button>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+    @endif
+
+    <section class="ph-section" aria-label="Galang dana mendesak">
         <div class="ph-section__head">
-            <h2>Kampanye prioritas</h2>
+            <h2>Galang dana mendesak</h2>
             <a href="{{ route('public.program') }}">Lihat semua <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
         </div>
-        <div class="public-priority-row ph-rail">
-            @forelse ($featured as $campaign)
-                @include('public.sections.campaign-rail-card', ['campaign' => $campaign])
+        <div class="ph-rail">
+            @forelse ($urgent as $campaign)
+                @include('public.sections.campaign-rail-card', ['campaign' => $campaign, 'badge' => 'Mendesak'])
             @empty
-                <p class="ph-empty">Belum ada kampanye prioritas yang tayang.</p>
+                <p class="ph-empty">Belum ada kampanye dengan tenggat terdekat.</p>
             @endforelse
         </div>
     </section>
@@ -97,8 +137,8 @@
     @if ($categories->isNotEmpty())
         <section class="ph-section" aria-label="Kategori program">
             <div class="ph-section__head">
-                <h2>Pilihan kebaikan</h2>
-                <a href="{{ route('public.program') }}">Eksplor <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
+                <h2>Kebaikan pilihan</h2>
+                <a href="{{ route('public.program') }}">Lihat semua <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
             </div>
             <div class="ph-chips">
                 <a class="ph-chip is-active" href="{{ route('public.program') }}">Semua</a>
@@ -115,8 +155,8 @@
     <section class="ph-section" aria-label="Program pilihan">
         <div class="ph-section__head">
             <div>
-                <h2>Program pilihan</h2>
-                <small>Kampanye terbaru dari lembaga terverifikasi</small>
+                <h2>Bareng kamu</h2>
+                <small>Penyaluran terverifikasi untuk keberkahan yang berkelanjutan</small>
             </div>
             <a href="{{ route('public.program') }}">Lihat semua <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
         </div>
