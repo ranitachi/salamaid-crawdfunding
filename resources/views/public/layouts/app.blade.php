@@ -86,6 +86,7 @@
     </p>
 </footer>
 
+@php($shellFab = ($viewer['fab'] ?? null) ?: ['label' => 'Galang Dana', 'url' => route('public.partner.register')])
 <nav class="ps-tabbar" aria-label="Navigasi utama">
     @php($half = (int) ceil(count($shellNavigation) / 2))
     @foreach ($shellNavigation as $index => $item)
@@ -97,9 +98,9 @@
             <small>{{ $item['label'] }}</small>
         </a>
         @if ($loop->iteration === $half)
-            <a class="ps-tabbar__fab" href="{{ route('public.partner.register') }}">
+            <a class="ps-tabbar__fab" href="{{ $shellFab['url'] }}">
                 <span class="ps-tabbar__fab-button"><span class="material-symbols-outlined" aria-hidden="true">add</span></span>
-                <small>Galang Dana</small>
+                <small>{{ $shellFab['label'] }}</small>
             </a>
         @endif
     @endforeach

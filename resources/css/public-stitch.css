@@ -2014,12 +2014,29 @@ span.ph-topbar__icon {
 }
 
 .ph-wallet__text small {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 4px;
     color: var(--ps-on-surface-variant);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: .06em;
     text-transform: uppercase;
+}
+
+.ph-wallet__info {
+    display: inline-grid;
+    place-items: center;
+    color: var(--ps-on-surface-variant);
+    text-decoration: none;
+}
+
+.ph-wallet__info .material-symbols-outlined {
+    font-size: 14px;
+}
+
+.ph-wallet__info:hover {
+    color: var(--ps-primary);
 }
 
 .ph-wallet__text strong {

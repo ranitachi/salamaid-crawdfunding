@@ -34,6 +34,7 @@ class PublicViewerService
                 'wallet' => null,
                 'banners' => $this->banners('donor'),
                 'navigation' => null,
+                'fab' => null,
             ];
         }
 
@@ -47,6 +48,7 @@ class PublicViewerService
             'walletBalance' => $organization ? null : $this->wallet->balance($user),
             'banners' => $this->banners($organization ? 'organization' : 'donor'),
             'navigation' => $organization ? $this->organizationNavigation() : null,
+            'fab' => $organization ? $this->organizationFab() : null,
         ];
     }
 
@@ -76,6 +78,18 @@ class PublicViewerService
         ];
     }
 
+    /**
+     * Tombol tengah tab bar. Admin lembaga sudah menjadi mitra, jadi tombol
+     * ini membawanya ke penyusun kampanye, bukan ke formulir pendaftaran
+     * mitra seperti pengunjung biasa.
+     *
+     * @return array{label: string, url: string}
+     */
+    private function organizationFab(): array
+    {
+        return ['label' => 'Galang baru', 'url' => route('admin.campaigns.create')];
+    }
+
     private function managedOrganization(User $user): ?Organization
     {
         if (! $user->isOrganizationAdmin()) {
@@ -93,11 +107,12 @@ class PublicViewerService
             'title' => $organization->name,
             'amount' => $this->balance->availableAmount((string) $organization->getKey()),
             'caption' => 'Saldo siap diajukan untuk pencairan',
+            'infoAction' => ['icon' => 'info', 'label' => 'Cara kerja pencairan', 'url' => route('public.help')],
             'primaryAction' => ['icon' => 'add', 'label' => 'Ajukan pencairan', 'url' => route('admin.payouts.index')],
             'historyAction' => ['icon' => 'history', 'label' => 'Riwayat pencairan', 'url' => route('admin.payouts.index')],
             'actions' => [
                 ['icon' => 'add_circle', 'tint' => '', 'label' => 'Galang baru', 'url' => route('admin.campaigns.create')],
-                ['icon' => 'payments', 'tint' => 'teal', 'label' => 'Penyaluran dana', 'url' => route('admin.payouts.index')],
+                ['icon' => 'calculate', 'tint' => 'teal', 'label' => 'Penyaluran dana', 'url' => route('admin.payouts.index')],
                 ['icon' => 'campaign', 'tint' => 'amber', 'label' => 'Kabar terbaru', 'url' => route('admin.campaigns.index')],
                 ['icon' => 'receipt_long', 'tint' => 'green', 'label' => 'Laporan SPJ', 'url' => route('admin.campaigns.index')],
             ],
@@ -112,6 +127,7 @@ class PublicViewerService
             'title' => $user->name,
             'amount' => $this->wallet->balance($user),
             'caption' => 'Saldo siap dipakai berdonasi tanpa isi ulang data pembayaran',
+            'infoAction' => ['icon' => 'info', 'label' => 'Cara kerja Saku Kebaikan', 'url' => route('public.help')],
             'primaryAction' => ['icon' => 'add', 'label' => 'Isi saldo', 'url' => route('public.wallet')],
             'historyAction' => ['icon' => 'history', 'label' => 'Mutasi saldo', 'url' => route('public.wallet')],
             'actions' => [

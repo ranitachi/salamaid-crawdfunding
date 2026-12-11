@@ -45,7 +45,14 @@
             <div class="ph-wallet__head">
                 <span class="ph-wallet__mark material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
                 <span class="ph-wallet__text">
-                    <small>{{ $wallet['eyebrow'] }}</small>
+                    <small>
+                        {{ $wallet['eyebrow'] }}
+                        @if (! empty($wallet['infoAction']))
+                            <a class="ph-wallet__info" href="{{ $wallet['infoAction']['url'] }}" aria-label="{{ $wallet['infoAction']['label'] }}">
+                                <span class="material-symbols-outlined" aria-hidden="true">{{ $wallet['infoAction']['icon'] }}</span>
+                            </a>
+                        @endif
+                    </small>
                     <strong>Rp {{ number_format($wallet['amount'], 0, ',', '.') }}</strong>
                 </span>
                 @if (! empty($wallet['primaryAction']))

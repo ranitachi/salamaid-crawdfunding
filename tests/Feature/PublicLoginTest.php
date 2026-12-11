@@ -1,0 +1,187 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Modules\Core\Entities\Organization;
+use Modules\Core\Entities\OrganizationMember;
+use Tests\TestCase;
+
+/**
+ * Login publik diuji lewat form sungguhan (POST public.login.store), bukan
+ * actingAs, supaya validasi, guard is_active, regenerasi sesi, dan arah
+ * redirect ikut terbukti.
+ */
+class PublicLoginTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const PASSWORD = 'rahasia-lokal-12345';
+
+    private function donor(array $overrides = []): User
+    {
+        return User::create(array_merge([
+            'name' => 'Donatur Uji',
+            'email' => 'donatur.uji@salamaid.test',
+            'password' => Hash::make(self::PASSWORD),
+            'role' => 'user',
+            'is_active' => true,
+            'email_verified_at' => now(),
+        ], $overrides));
+    }
+
+    public function test_login_page_renders_with_public_shell(): void
+    {
+        $this->get(route('public.login'))
+            ->assertOk()
+            ->assertSee('name="email"', false)
+            ->assertSee('name="password"', false);
+    }
+
+    public function test_correct_credentials_sign_the_user_in(): void
+    {
+        $donor = $this->donor();
+
+        $this->post(route('public.login.store'), [
+            'email' => $donor->email,
+            'password' => self::PASSWORD,
+        ])->assertRedirect(route('public.account'));
+
+        $this->assertAuthenticatedAs($donor);
+    }
+
+    public function test_wrong_password_is_rejected_without_leaking_which_field_failed(): void
+    {
+        $donor = $this->donor();
+
+        $this->from(route('public.login'))
+            ->post(route('public.login.store'), [
+                'email' => $donor->email,
+                'password' => 'password-yang-salah',
+            ])
+            ->assertRedirect(route('public.login'))
+            ->assertSessionHasErrors(['email' => 'Email atau password tidak sesuai.']);
+
+        $this->assertGuest();
+    }
+
+    public function test_unknown_email_gives_the_same_message(): void
+    {
+        $this->from(route('public.login'))
+            ->post(route('public.login.store'), [
+                'email' => 'tidak-ada@salamaid.test',
+                'password' => self::PASSWORD,
+            ])
+            ->assertSessionHasErrors(['email' => 'Email atau password tidak sesuai.']);
+
+        $this->assertGuest();
+    }
+
+    public function test_deactivated_account_cannot_sign_in(): void
+    {
+        $donor = $this->donor(['is_active' => false]);
+
+        $this->post(route('public.login.store'), [
+            'email' => $donor->email,
+            'password' => self::PASSWORD,
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_login_regenerates_the_session_id(): void
+    {
+        $donor = $this->donor();
+
+        $this->get(route('public.login'));
+        $before = session()->getId();
+
+        $this->post(route('public.login.store'), [
+            'email' => $donor->email,
+            'password' => self::PASSWORD,
+        ]);
+
+        $this->assertNotSame($before, session()->getId());
+    }
+
+    public function test_intended_url_is_honoured_after_login(): void
+    {
+        $donor = $this->donor();
+
+        $this->get(route('public.wallet'))->assertRedirect(route('public.login'));
+
+        $this->post(route('public.login.store'), [
+            'email' => $donor->email,
+            'password' => self::PASSWORD,
+        ])->assertRedirect(route('public.wallet'));
+    }
+
+    public function test_donor_home_shows_the_personal_wallet_card(): void
+    {
+        $donor = $this->donor();
+
+        $this->post(route('public.login.store'), [
+            'email' => $donor->email,
+            'password' => self::PASSWORD,
+        ]);
+
+        $this->get(route('public.home'))
+            ->assertOk()
+            ->assertSee('Saku Kebaikan')
+            ->assertSee('ph-wallet', false);
+    }
+
+    public function test_organization_admin_home_shows_the_treasury_card_and_nav(): void
+    {
+        $organization = Organization::create([
+            'slug' => 'login-org', 'name' => 'Lembaga Login', 'status' => 'verified', 'verified_at' => now(),
+        ]);
+        $admin = $this->donor([
+            'email' => 'admin.login@salamaid.test',
+            'role' => 'organization_admin',
+        ]);
+        OrganizationMember::create([
+            'organization_id' => $organization->id,
+            'user_id' => $admin->id,
+            'role' => 'admin',
+            'status' => 'active',
+        ]);
+
+        $this->post(route('public.login.store'), [
+            'email' => $admin->email,
+            'password' => self::PASSWORD,
+        ]);
+
+        $response = $this->get(route('public.home'))->assertOk();
+        $response->assertSee('Kas organisasi');
+        $response->assertSee('Pencairan');
+        $response->assertDontSee('Saku Kebaikan');
+
+        // Admin lembaga sudah mitra: tombol tengah membuka penyusun kampanye.
+        $response->assertSee(route('admin.campaigns.create'), false);
+        $response->assertDontSee(route('public.partner.register'), false);
+    }
+
+    public function test_guest_fab_still_points_to_partner_registration(): void
+    {
+        $this->get(route('public.home'))
+            ->assertOk()
+            ->assertSee(route('public.partner.register'), false);
+    }
+
+    public function test_logout_returns_to_the_public_home_as_a_guest(): void
+    {
+        $donor = $this->donor();
+
+        $this->post(route('public.login.store'), [
+            'email' => $donor->email,
+            'password' => self::PASSWORD,
+        ]);
+
+        $this->post(route('public.logout'))->assertRedirect(route('public.home'));
+
+        $this->assertGuest();
+    }
+}
