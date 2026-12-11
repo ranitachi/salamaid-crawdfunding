@@ -220,9 +220,17 @@
                     <em>Menunggu penyaluran berikutnya</em>
                 </div>
                 <div class="is-muted">
-                    <small>Potongan platform</small>
+                    <small>Biaya layanan</small>
                     <b class="is-secondary">Rp {{ number_format($allocation['platform_fee'], 0, ',', '.') }}</b>
-                    <em>{{ $allocation['platform_fee'] === 0 ? '100% utuh ke penerima manfaat' : 'Sesuai konfigurasi Salamaid' }}</em>
+                    <em>
+                        @if ($allocation['platform_fee'] === 0)
+                            100% utuh ke penerima manfaat
+                        @elseif ($campaign->fee_mode === 'donor')
+                            Ditambahkan di luar donasi, bukan dipotong
+                        @else
+                            Ditanggung lembaga saat pencairan
+                        @endif
+                    </em>
                 </div>
             </div>
 

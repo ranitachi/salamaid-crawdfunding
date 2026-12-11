@@ -2800,6 +2800,19 @@ span.ph-topbar__icon {
     font-weight: 600;
 }
 
+/* Yang benar-benar ditagihkan harus menjadi angka paling menonjol. */
+.phc-summary__total {
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid var(--ps-outline-variant);
+}
+
+.phc-summary .phc-summary__total b {
+    color: var(--ps-on-surface);
+    font-size: 19px;
+    font-weight: 800;
+}
+
 .phc-summary small {
     color: var(--ps-on-surface-variant);
     font-size: 11px;

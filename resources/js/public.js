@@ -208,15 +208,53 @@ document.querySelectorAll('[data-copy]').forEach((button) => {
 });
 
 // Ringkasan checkout mengikuti nominal yang sedang dipilih.
+//
+// Perhitungan biaya di sini hanya untuk pratinjau. Yang mengikat tetap
+// PlatformFeeService di server, yang menghitung ulang saat formulir dikirim;
+// rumusnya dijaga sama persis dengan kelas itu.
 (() => {
     const amount = document.querySelector('#public-amount');
+    const summary = document.querySelector('.phc-summary');
     const total = document.querySelector('[data-checkout-total]');
     if (!amount || !total) return;
 
+    const amountCell = document.querySelector('[data-checkout-amount]');
+    const feeCell = document.querySelector('[data-checkout-fee]');
+
+    let config = null;
+    try {
+        config = JSON.parse(summary?.dataset.feeConfig ?? 'null');
+    } catch (_) {
+        config = null;
+    }
+
     const format = new Intl.NumberFormat('id-ID');
+    const rupiah = (value) => `Rp ${format.format(value)}`;
+
+    const feeFor = (value) => {
+        if (!config || value <= 0) return 0;
+        let fee = Math.round((value * config.percent) / 100) + config.flat;
+        if (fee > 0 && config.min > 0) fee = Math.max(fee, config.min);
+        if (config.max > 0) fee = Math.min(fee, config.max);
+        if (config.mode !== 'donor') fee = Math.min(fee, value);
+        return Math.max(0, fee);
+    };
+
     const render = () => {
         const value = Number.parseInt(amount.value, 10);
-        total.textContent = Number.isFinite(value) && value > 0 ? `Rp ${format.format(value)}` : 'Belum dipilih';
+        const valid = Number.isFinite(value) && value > 0;
+
+        if (amountCell) amountCell.textContent = valid ? rupiah(value) : 'Belum dipilih';
+
+        if (!valid) {
+            if (feeCell) feeCell.textContent = rupiah(0);
+            total.textContent = 'Belum dipilih';
+            return;
+        }
+
+        const fee = feeFor(value);
+        if (feeCell) feeCell.textContent = rupiah(fee);
+        total.textContent = rupiah(config?.mode === 'donor' ? value + fee : value);
     };
 
     document.querySelectorAll('input[name="amount_preset"]').forEach((input) => input.addEventListener('change', render));

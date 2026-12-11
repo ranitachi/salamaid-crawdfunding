@@ -27,8 +27,9 @@ class AppSettingsService
     public const PUBLIC_SHELL_NAVIGATION_DEFAULTS = [
         ['label' => 'Beranda', 'icon' => 'home', 'route' => 'public.home'],
         ['label' => 'Program', 'icon' => 'grid_view', 'route' => 'public.program'],
+        ['label' => 'Donasi Saya', 'icon' => 'receipt_long', 'route' => 'public.donations'],
         ['label' => 'Inbox', 'icon' => 'mail', 'route' => 'public.inbox'],
-        ['label' => 'Profil', 'icon' => 'account_circle', 'route' => 'public.user'],
+        ['label' => 'Akun', 'icon' => 'account_circle', 'route' => 'public.user'],
     ];
 
     /** @var array<string, string> */

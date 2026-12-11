@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use RuntimeException;
 use Modules\Catalog\Entities\Campaign;
+use Modules\Donation\App\Services\PlatformFeeService;
 use Modules\Donation\App\Services\WalletService;
 use Modules\Donation\Entities\Donation;
 use Modules\Payment\App\Services\CreateMayarPaymentAction;
@@ -18,6 +19,7 @@ class PublicDonationCheckoutService
     public function __construct(
         private readonly CreateMayarPaymentAction $createPayment,
         private readonly WalletService $wallet,
+        private readonly PlatformFeeService $fee,
     ) {}
 
     /** @return array{donation: Donation, payment: ?Payment} */
@@ -27,17 +29,17 @@ class PublicDonationCheckoutService
             return ['donation' => $this->createFromWallet($campaign, $input), 'payment' => null];
         }
 
-        $gross = (int) $input['amount'];
-        $feePlatform = 0;
-        $feeChannel = 0;
+        // gross_amount adalah yang benar-benar ditagihkan, karena nilai itu
+        // pula yang dikirim ke penyedia pembayaran.
+        $quote = $this->fee->quote($campaign, (int) $input['amount']);
 
         $donation = Donation::create([
             'campaign_id' => $campaign->getKey(),
             'user_id' => auth()->id(),
-            'gross_amount' => $gross,
-            'fee_platform' => $feePlatform,
-            'fee_channel' => $feeChannel,
-            'net_amount' => max(0, $gross - $feePlatform - $feeChannel),
+            'gross_amount' => $quote['charge'],
+            'fee_platform' => $quote['fee'],
+            'fee_channel' => 0,
+            'net_amount' => $quote['net'],
             'method' => 'mayar',
             'anonymous' => (bool) ($input['anonymous'] ?? false),
             'message' => $input['message'] ?? null,
@@ -64,17 +66,17 @@ class PublicDonationCheckoutService
             throw new RuntimeException('Saku Kebaikan hanya bisa dipakai setelah masuk akun.');
         }
 
-        $gross = (int) $input['amount'];
+        $quote = $this->fee->quote($campaign, (int) $input['amount']);
         $wallet = $this->wallet->forUser($user);
 
-        return DB::transaction(function () use ($campaign, $input, $user, $gross, $wallet) {
+        return DB::transaction(function () use ($campaign, $input, $user, $quote, $wallet) {
             $donation = Donation::create([
                 'campaign_id' => $campaign->getKey(),
                 'user_id' => $user->getKey(),
-                'gross_amount' => $gross,
-                'fee_platform' => 0,
+                'gross_amount' => $quote['charge'],
+                'fee_platform' => $quote['fee'],
                 'fee_channel' => 0,
-                'net_amount' => $gross,
+                'net_amount' => $quote['net'],
                 'method' => 'wallet',
                 'anonymous' => (bool) ($input['anonymous'] ?? false),
                 'message' => $input['message'] ?? null,
@@ -82,7 +84,9 @@ class PublicDonationCheckoutService
                 'paid_at' => now(),
             ]);
 
-            $this->wallet->debit($wallet, $gross, 'donation', 'donation', (string) $donation->getKey());
+            // Saldo didebit sebesar yang ditagihkan, bukan nominal donasinya,
+            // supaya mode biaya ke donatur tetap berlaku dari Saku Kebaikan.
+            $this->wallet->debit($wallet, $quote['charge'], 'donation', 'donation', (string) $donation->getKey());
 
             return $donation;
         });

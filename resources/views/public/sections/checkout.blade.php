@@ -110,10 +110,21 @@
             @endforelse
         </fieldset>
 
-        <div class="phc-summary">
-            <div><span>Donasi untuk {{ str($campaign->title)->limit(28) }}</span><b data-checkout-total>Rp {{ number_format($selectedAmount, 0, ',', '.') }}</b></div>
-            <div><span>Biaya platform</span><b>Dihitung server</b></div>
-            <small>Biaya platform dan channel dihitung server sesuai konfigurasi Salamaid, lalu ditampilkan pada halaman pembayaran.</small>
+        <div class="phc-summary" @if ($feeActive) data-fee-config="{{ json_encode($feeConfig) }}" @endif>
+            <div><span>Donasi untuk {{ str($campaign->title)->limit(28) }}</span><b data-checkout-amount>Rp {{ number_format($selectedAmount, 0, ',', '.') }}</b></div>
+
+            @if ($feeActive && $feeMode === 'donor')
+                <div><span>Biaya layanan</span><b data-checkout-fee>Rp 0</b></div>
+                <div class="phc-summary__total"><span>Total dibayar</span><b data-checkout-total>Rp {{ number_format($selectedAmount, 0, ',', '.') }}</b></div>
+                <small>Biaya layanan ditambahkan di atas donasi Anda, sehingga lembaga menerima nominal donasi secara utuh.</small>
+            @elseif ($feeActive)
+                <div><span>Biaya layanan</span><b>Ditanggung lembaga</b></div>
+                <div class="phc-summary__total"><span>Total dibayar</span><b data-checkout-total>Rp {{ number_format($selectedAmount, 0, ',', '.') }}</b></div>
+                <small>Anda membayar persis nominal di atas. Biaya layanan dipotong dari dana lembaga saat pencairan.</small>
+            @else
+                <div class="phc-summary__total"><span>Total dibayar</span><b data-checkout-total>Rp {{ number_format($selectedAmount, 0, ',', '.') }}</b></div>
+                <small>Tidak ada biaya layanan. Anda membayar persis nominal di atas.</small>
+            @endif
         </div>
 
         <div class="ph-sticky">

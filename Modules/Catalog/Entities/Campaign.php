@@ -15,7 +15,7 @@ class Campaign extends Model
 
     protected $fillable = [
         'organization_id','category_id','title','slug','description',
-        'target_amount','collected_amount','deadline_at','location_label',
+        'target_amount','fee_mode','collected_amount','deadline_at','location_label',
         'cover_url','status','is_featured','meta_json',
         'rejection_reason','suspension_reason','reviewed_by','reviewed_at',
         'published_at','closed_at','featured_at',

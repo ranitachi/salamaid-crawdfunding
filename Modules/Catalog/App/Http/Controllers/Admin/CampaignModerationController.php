@@ -65,6 +65,7 @@ class CampaignModerationController extends Controller
             'slug' => ['required', 'string', 'max:190', 'alpha_dash', 'unique:campaigns,slug'],
             'description' => ['required', 'string', 'max:10000'],
             'target_amount' => ['required', 'integer', 'min:1'],
+            'fee_mode' => ['required', Rule::in(['organization', 'donor'])],
             'deadline_at' => ['nullable', 'date'],
             'location_label' => ['nullable', 'string', 'max:190'],
             'cover' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
@@ -122,6 +123,7 @@ class CampaignModerationController extends Controller
             'slug' => ['required', 'string', 'max:190', 'alpha_dash', Rule::unique('campaigns', 'slug')->ignore($campaign->id)],
             'description' => ['required', 'string', 'max:10000'],
             'target_amount' => ['required', 'integer', 'min:1'],
+            'fee_mode' => ['required', Rule::in(['organization', 'donor'])],
             'deadline_at' => ['nullable', 'date'],
             'location_label' => ['nullable', 'string', 'max:190'],
             'cover' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
@@ -134,7 +136,7 @@ class CampaignModerationController extends Controller
         }
         unset($data['cover']);
 
-        $before = $campaign->only(['organization_id', 'category_id', 'title', 'slug', 'description', 'target_amount', 'deadline_at', 'location_label', 'cover_url', 'status', 'published_at', 'rejection_reason']);
+        $before = $campaign->only(['organization_id', 'category_id', 'title', 'slug', 'description', 'target_amount', 'fee_mode', 'deadline_at', 'location_label', 'cover_url', 'status', 'published_at', 'rejection_reason']);
         if ($campaign->status === 'published') {
             $data['status'] = 'under_review';
             $data['published_at'] = null;

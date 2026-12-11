@@ -7,10 +7,15 @@ use App\Http\Requests\PublicDonationRequest;
 use App\Services\PublicDonationCheckoutService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Modules\Donation\App\Services\PlatformFeeService;
 
 class CampaignController
 {
-    public function __construct(private readonly CampaignQuery $campaigns, private readonly PublicDonationCheckoutService $checkout) {}
+    public function __construct(
+        private readonly CampaignQuery $campaigns,
+        private readonly PublicDonationCheckoutService $checkout,
+        private readonly PlatformFeeService $fee,
+    ) {}
 
     public function home(Request $request): View
     {
@@ -71,7 +76,21 @@ class CampaignController
     {
         $campaign = $this->checkout->campaign($slug);
         abort_if($campaign === null, 404);
-        return view('public.campaigns.donate', ['campaign' => $campaign, 'channels' => $this->checkout->channels()]);
+        return view('public.campaigns.donate', [
+            'campaign' => $campaign,
+            'channels' => $this->checkout->channels(),
+            'feeMode' => $this->fee->mode($campaign),
+            'feeActive' => $this->fee->isActive(),
+            // Dipakai ringkasan agar total ikut berubah saat nominal diubah.
+            // Server tetap yang menentukan saat formulir dikirim.
+            'feeConfig' => [
+                'percent' => (float) config('platform.fee.percent', 0),
+                'flat' => (int) config('platform.fee.flat', 0),
+                'min' => (int) config('platform.fee.min', 0),
+                'max' => (int) config('platform.fee.max', 0),
+                'mode' => $this->fee->mode($campaign),
+            ],
+        ]);
     }
 
     public function storeDonation(PublicDonationRequest $request, string $slug)

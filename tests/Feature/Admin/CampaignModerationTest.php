@@ -65,6 +65,7 @@ class CampaignModerationTest extends AdminReviewTestCase
             'slug' => 'campaign-dengan-cover',
             'description' => 'Deskripsi campaign dengan gambar cover.',
             'target_amount' => 1000000,
+            'fee_mode' => 'organization',
             'cover' => UploadedFile::fake()->image('cover.png', 2400, 1600),
         ])->assertRedirect();
 
@@ -89,6 +90,7 @@ class CampaignModerationTest extends AdminReviewTestCase
             'slug' => $campaign->slug,
             'description' => $campaign->description,
             'target_amount' => $campaign->target_amount,
+            'fee_mode' => 'organization',
             'cover' => UploadedFile::fake()->image('new.webp', 1800, 1000),
         ])->assertRedirect();
 
@@ -103,6 +105,7 @@ class CampaignModerationTest extends AdminReviewTestCase
             'slug' => $campaign->slug,
             'description' => $campaign->description,
             'target_amount' => $campaign->target_amount,
+            'fee_mode' => 'organization',
             'cover' => UploadedFile::fake()->create('cover.pdf', 100, 'application/pdf'),
         ]);
 
@@ -149,6 +152,7 @@ class CampaignModerationTest extends AdminReviewTestCase
             'slug' => 'campaign-diperbarui',
             'description' => 'Deskripsi campaign yang sudah diperbarui.',
             'target_amount' => 2000000,
+            'fee_mode' => 'organization',
         ])->assertRedirect(route('admin.campaigns.show', $campaign));
 
         $this->assertDatabaseHas('campaigns', ['id' => $campaign->id, 'title' => 'Campaign Diperbarui', 'status' => 'draft']);
@@ -167,6 +171,7 @@ class CampaignModerationTest extends AdminReviewTestCase
             'slug' => $campaign->slug,
             'description' => 'Perubahan campaign published.',
             'target_amount' => $campaign->target_amount,
+            'fee_mode' => 'organization',
         ])->assertRedirect();
 
         $this->assertDatabaseHas('campaigns', ['id' => $campaign->id, 'status' => 'under_review', 'published_at' => null]);
@@ -187,6 +192,7 @@ class CampaignModerationTest extends AdminReviewTestCase
             'slug' => $campaign->slug,
             'description' => 'Tidak boleh.',
             'target_amount' => 1000000,
+            'fee_mode' => 'organization',
         ])->assertForbidden();
     }
 
@@ -210,6 +216,7 @@ class CampaignModerationTest extends AdminReviewTestCase
             'slug' => 'campaign-baru-lembaga-saya',
             'description' => 'Deskripsi campaign baru yang cukup jelas.',
             'target_amount' => 1000000,
+            'fee_mode' => 'organization',
         ])->assertRedirect();
         $this->assertDatabaseHas('campaigns', ['title' => 'Campaign Baru Lembaga Saya', 'organization_id' => $ownOrganization->id, 'status' => 'draft']);
         $this->assertNotNull($ownCampaign->fresh());

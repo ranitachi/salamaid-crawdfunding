@@ -49,6 +49,9 @@ class PublicViewerService
             'banners' => $this->banners($organization ? 'organization' : 'donor'),
             'navigation' => $organization ? $this->organizationNavigation() : null,
             'fab' => $organization ? $this->organizationFab() : null,
+            // Individu tidak menggalang dana mandiri, jadi tombol tengah
+            // tidak ditawarkan kepadanya; jalurnya menjadi mitra tetap ada
+            // di halaman Jadi Mitra.
         ];
     }
 
@@ -79,9 +82,10 @@ class PublicViewerService
     }
 
     /**
-     * Tombol tengah tab bar. Admin lembaga sudah menjadi mitra, jadi tombol
-     * ini membawanya ke penyusun kampanye, bukan ke formulir pendaftaran
-     * mitra seperti pengunjung biasa.
+     * Tombol tengah tab bar, satu-satunya tempat keputusannya diambil.
+     * Hanya lembaga yang mendapatkannya, sesuai mockup: individu tidak
+     * menggalang dana mandiri, dan tamu sudah punya tile Galang Dana di
+     * beranda sehingga tab bar tidak perlu enam slot.
      *
      * @return array{label: string, url: string}
      */
@@ -89,6 +93,7 @@ class PublicViewerService
     {
         return ['label' => 'Galang baru', 'url' => route('admin.campaigns.create')];
     }
+
 
     private function managedOrganization(User $user): ?Organization
     {

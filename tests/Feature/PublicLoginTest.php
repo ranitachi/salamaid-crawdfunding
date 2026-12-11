@@ -160,6 +160,7 @@ class PublicLoginTest extends TestCase
         $response->assertDontSee('Saku Kebaikan');
 
         // Admin lembaga sudah mitra: tombol tengah membuka penyusun kampanye.
+        $response->assertSee('ps-tabbar__fab', false);
         $response->assertSee(route('admin.campaigns.create'), false);
         $response->assertDontSee(route('public.partner.register'), false);
 
@@ -168,11 +169,38 @@ class PublicLoginTest extends TestCase
         $response->assertDontSee(route('public.wallet'), false);
     }
 
-    public function test_guest_fab_still_points_to_partner_registration(): void
+    public function test_only_an_organization_gets_the_centre_button(): void
     {
+        // Tamu: tidak ada tombol tengah, tetapi jalur jadi mitra tetap ada
+        // sebagai tile di beranda.
         $this->get(route('public.home'))
             ->assertOk()
+            ->assertDontSee('ps-tabbar__fab', false)
             ->assertSee(route('public.partner.register'), false);
+
+        // Individu yang sudah masuk tidak menggalang dana mandiri.
+        $donor = $this->donor();
+        $this->post(route('public.login.store'), [
+            'email' => $donor->email,
+            'password' => self::PASSWORD,
+        ]);
+
+        $this->get(route('public.home'))
+            ->assertOk()
+            ->assertDontSee('ps-tabbar__fab', false);
+    }
+
+    public function test_donor_tab_bar_follows_the_mockup(): void
+    {
+        $donor = $this->donor();
+        $this->post(route('public.login.store'), [
+            'email' => $donor->email,
+            'password' => self::PASSWORD,
+        ]);
+
+        $response = $this->get(route('public.home'))->assertOk();
+        $response->assertSee('Donasi Saya');
+        $response->assertSee(route('public.donations'), false);
     }
 
     public function test_first_visit_to_the_wallet_does_not_claim_it_is_inactive(): void

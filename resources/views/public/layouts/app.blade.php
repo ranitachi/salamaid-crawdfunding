@@ -86,9 +86,9 @@
     </p>
 </footer>
 
-@php($shellFab = ($viewer['fab'] ?? null) ?: ['label' => 'Galang Dana', 'url' => route('public.partner.register')])
+@php($shellFab = $viewer['fab'] ?? null)
 <nav class="ps-tabbar" aria-label="Navigasi utama">
-    @php($half = (int) ceil(count($shellNavigation) / 2))
+    @php($half = $shellFab ? (int) ceil(count($shellNavigation) / 2) : null)
     @foreach ($shellNavigation as $index => $item)
         @php($needsAuth = in_array($item['route'], $authGuardedRoutes, true) && ! auth()->check())
         <a class="ps-tabbar__item {{ request()->routeIs($item['route']) ? 'is-active' : '' }}"
@@ -97,7 +97,7 @@
             <span class="material-symbols-outlined" aria-hidden="true">{{ $item['icon'] }}</span>
             <small>{{ $item['label'] }}</small>
         </a>
-        @if ($loop->iteration === $half)
+        @if ($shellFab && $loop->iteration === $half)
             <a class="ps-tabbar__fab" href="{{ $shellFab['url'] }}">
                 <span class="ps-tabbar__fab-button"><span class="material-symbols-outlined" aria-hidden="true">add</span></span>
                 <small>{{ $shellFab['label'] }}</small>
