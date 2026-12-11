@@ -73,7 +73,7 @@ class PublicViewerService
         return [
             ['label' => 'Beranda', 'icon' => 'home', 'route' => 'public.home'],
             ['label' => 'Program', 'icon' => 'grid_view', 'route' => 'public.program'],
-            ['label' => 'Pencairan', 'icon' => 'receipt_long', 'route' => 'public.wallet'],
+            ['label' => 'Pencairan', 'icon' => 'receipt_long', 'route' => 'admin.payouts.index'],
             ['label' => 'Profil', 'icon' => 'domain', 'route' => 'public.account'],
         ];
     }

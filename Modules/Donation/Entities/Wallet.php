@@ -14,6 +14,14 @@ class Wallet extends Model
 
     protected $casts = ['balance_cached' => 'integer'];
 
+    /**
+     * Cerminan nilai bawaan kolom di basis data. Tanpa ini, dompet yang baru
+     * dibuat lewat firstOrCreate() memegang status null di memori meski
+     * barisnya tersimpan 'active', sehingga tampilan keliru menyebut dompet
+     * tidak aktif pada kunjungan pertama.
+     */
+    protected $attributes = ['balance_cached' => 0, 'status' => 'active'];
+
     protected static function booted()
     {
         static::creating(fn ($m) => $m->id ??= (string) Str::uuid());

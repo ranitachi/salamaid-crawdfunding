@@ -162,6 +162,10 @@ class PublicLoginTest extends TestCase
         // Admin lembaga sudah mitra: tombol tengah membuka penyusun kampanye.
         $response->assertSee(route('admin.campaigns.create'), false);
         $response->assertDontSee(route('public.partner.register'), false);
+
+        // Tab Pencairan mengurus kas lembaga, bukan Saku Kebaikan pribadi.
+        $response->assertSee(route('admin.payouts.index'), false);
+        $response->assertDontSee(route('public.wallet'), false);
     }
 
     public function test_guest_fab_still_points_to_partner_registration(): void
@@ -169,6 +173,23 @@ class PublicLoginTest extends TestCase
         $this->get(route('public.home'))
             ->assertOk()
             ->assertSee(route('public.partner.register'), false);
+    }
+
+    public function test_first_visit_to_the_wallet_does_not_claim_it_is_inactive(): void
+    {
+        $donor = $this->donor();
+
+        $this->post(route('public.login.store'), [
+            'email' => $donor->email,
+            'password' => self::PASSWORD,
+        ]);
+
+        // Dompet baru sempat dianggap tidak aktif, sehingga formulir isi saldo
+        // ikut tersembunyi pada kunjungan pertama.
+        $this->get(route('public.wallet'))
+            ->assertOk()
+            ->assertDontSee('sedang tidak aktif')
+            ->assertSee('Isi saldo');
     }
 
     public function test_logout_returns_to_the_public_home_as_a_guest(): void
