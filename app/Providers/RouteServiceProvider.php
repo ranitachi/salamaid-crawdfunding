@@ -28,6 +28,29 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
+        /*
+         * Percobaan masuk dibatasi per pasangan email dan IP, bukan per IP
+         * saja, supaya satu kantor di balik NAT bersama tidak saling
+         * mengunci sementara penebakan satu akun tetap tertahan.
+         */
+        RateLimiter::for('login', function (Request $request) {
+            $email = \Illuminate\Support\Str::lower((string) $request->input('email'));
+
+            return [
+                Limit::perMinute(5)->by($email.'|'.$request->ip()),
+                Limit::perMinute(20)->by($request->ip()),
+            ];
+        });
+
+        /*
+         * Pendaftaran, permintaan tautan reset, dan penyetelan password baru
+         * cukup dibatasi per IP: ketiganya tidak punya korban yang bisa
+         * dikunci oleh penyerang.
+         */
+        RateLimiter::for('auth-form', function (Request $request) {
+            return Limit::perMinute(6)->by($request->ip());
+        });
+
         $this->routes(function () {
             Route::middleware('api')
                 ->prefix('api')

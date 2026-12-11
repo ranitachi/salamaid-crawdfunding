@@ -7,6 +7,7 @@ use App\Models\HelpArticle;
 use App\Models\HelpCategory;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Entities\Campaign;
 use Modules\Catalog\Entities\CampaignMedia;
@@ -22,8 +23,21 @@ use Modules\Transparency\Entities\CampaignUpdate;
 
 class DevelopmentSeeder extends Seeder
 {
+    /**
+     * Seeder ini menanam akun demo berpassword lemah, termasuk super admin.
+     * DatabaseSeeder sudah menyaring environment, tetapi
+     * `db:seed --class=DevelopmentSeeder` melewati saringan itu, jadi
+     * penjaganya dipasang di tempat kredensial demo itu sendiri ditulis.
+     */
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException(
+                'DevelopmentSeeder hanya untuk environment local dan testing karena menanam akun demo berpassword lemah. '
+                .'Environment saat ini: '.app()->environment().'.'
+            );
+        }
+
         $helpCategories = [];
         foreach ([
             ['name' => 'Akun dan profil', 'slug' => 'akun-dan-profil', 'sort_order' => 10],

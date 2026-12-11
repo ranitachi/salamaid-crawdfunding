@@ -48,13 +48,21 @@ Route::get('/sitemap.xml', [PublicSeoController::class, 'sitemap'])->name('publi
 Route::get('/robots.txt', [PublicSeoController::class, 'robots'])->name('public.robots');
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [PublicAuthController::class, 'create'])->name('public.login');
-    Route::post('/login', [PublicAuthController::class, 'store'])->name('public.login.store');
+    Route::post('/login', [PublicAuthController::class, 'store'])
+        ->middleware('throttle:login')
+        ->name('public.login.store');
     Route::get('/register', [PublicAuthController::class, 'register'])->name('public.register');
-    Route::post('/register', [PublicAuthController::class, 'createAccount'])->name('public.register.store');
+    Route::post('/register', [PublicAuthController::class, 'createAccount'])
+        ->middleware('throttle:auth-form')
+        ->name('public.register.store');
     Route::get('/forgot-password', [PublicAuthController::class, 'forgotPassword'])->name('public.password.request');
-    Route::post('/forgot-password', [PublicAuthController::class, 'sendResetLink'])->name('public.password.email');
+    Route::post('/forgot-password', [PublicAuthController::class, 'sendResetLink'])
+        ->middleware('throttle:auth-form')
+        ->name('public.password.email');
     Route::get('/reset-password/{token}', [PublicAuthController::class, 'resetForm'])->name('public.password.reset');
-    Route::post('/reset-password', [PublicAuthController::class, 'resetPassword'])->name('public.password.update');
+    Route::post('/reset-password', [PublicAuthController::class, 'resetPassword'])
+        ->middleware('throttle:auth-form')
+        ->name('public.password.update');
 });
 
 Route::middleware('auth')->group(function (): void {
