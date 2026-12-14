@@ -481,4 +481,47 @@ class PayoutOperationsTest extends TestCase
         $this->actingAs($this->finance())->get(route('admin.payouts.show', $approved))
             ->assertOk()->assertSee('enctype="multipart/form-data"', false)->assertSee('name="evidence_file"', false);
     }
+
+    public function test_organization_admin_can_view_own_payouts_only_and_not_platform_saku_or_reconciliation(): void
+    {
+        $ownOrg = $this->organizationWithSettledDonation();
+        $otherOrg = $this->organizationWithSettledDonation();
+        $otherOrg->update(['name' => 'Other Secret Org']);
+
+        $orgAdmin = User::factory()->role('organization_admin')->create();
+        $ownOrg->members()->create([
+            'user_id' => $orgAdmin->id,
+            'role' => 'admin',
+            'status' => 'active',
+        ]);
+
+        $ownPayout = $this->payout($ownOrg, $orgAdmin, 500_000);
+        $ownPayout->update(['note' => 'Payout Milik Lembaga Sendiri']);
+        $otherPayout = $this->payout($otherOrg, User::factory()->role('admin')->create(), 700_000);
+        $otherPayout->update(['note' => 'Payout Lembaga Lain']);
+
+        $this->actingAs($orgAdmin)
+            ->get(route('admin.payouts.index'))
+            ->assertOk()
+            ->assertSee('Payout Milik Lembaga Sendiri')
+            ->assertDontSee('Payout Lembaga Lain')
+            ->assertDontSee('Other Secret Org');
+
+        $this->actingAs($orgAdmin)
+            ->get(route('admin.payouts.show', $ownPayout))
+            ->assertOk()
+            ->assertSee('Payout Milik Lembaga Sendiri');
+
+        $this->actingAs($orgAdmin)
+            ->get(route('admin.payouts.show', $otherPayout))
+            ->assertForbidden();
+
+        $this->actingAs($orgAdmin)
+            ->get(route('admin.payouts.reconciliation'))
+            ->assertForbidden();
+
+        $this->actingAs($orgAdmin)
+            ->get(route('admin.wallet.index'))
+            ->assertForbidden();
+    }
 }

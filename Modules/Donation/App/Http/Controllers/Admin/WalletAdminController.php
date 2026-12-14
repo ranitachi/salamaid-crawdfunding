@@ -28,6 +28,8 @@ class WalletAdminController
 
     public function index(Request $request): View
     {
+        abort_if($request->user()?->isOrganizationAdmin(), 403);
+
         $status = $request->string('status')->toString();
 
         return view('admin.wallet.index', [
@@ -138,8 +140,9 @@ class WalletAdminController
         );
     }
 
-    public function downloadEvidence(WalletWithdrawal $withdrawal)
+    public function downloadEvidence(Request $request, WalletWithdrawal $withdrawal)
     {
+        abort_if($request->user()?->isOrganizationAdmin(), 403);
         abort_if($withdrawal->evidence_path === null, 404);
 
         return Storage::disk('local')->download($withdrawal->evidence_path);

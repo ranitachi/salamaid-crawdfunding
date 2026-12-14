@@ -15,7 +15,8 @@ class PayoutPolicy
 
     public function view(User $user, Payout $payout): bool
     {
-        return $this->viewAny($user);
+        return $this->viewAny($user)
+            && (! $user->isOrganizationAdmin() || in_array((string) $payout->organization_id, $user->managedOrganizationIds(), true));
     }
 
     public function approve(User $user, Payout $payout): bool
@@ -45,7 +46,8 @@ class PayoutPolicy
 
     public function viewReconciliation(User $user): bool
     {
-        return $user->hasAnyAdminPermission('payouts.view', 'payouts.manage');
+        return ! $user->isOrganizationAdmin()
+            && $user->hasAnyAdminPermission('payouts.view', 'payouts.manage');
     }
 
     public function reviewRiskFlag(User $user, PayoutRiskFlag $flag): bool

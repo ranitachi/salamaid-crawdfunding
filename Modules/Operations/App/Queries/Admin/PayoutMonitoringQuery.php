@@ -2,14 +2,16 @@
 
 namespace Modules\Operations\App\Queries\Admin;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Modules\Operations\Entities\Payout;
 
 class PayoutMonitoringQuery
 {
-    public function paginate(Request $request, int $perPage = 15)
+    public function paginate(Request $request, int $perPage = 15, ?User $actor = null)
     {
         return Payout::query()
+            ->when($actor?->isOrganizationAdmin(), fn ($query) => $query->whereIn('organization_id', $actor->managedOrganizationIds()))
             ->with(['organization:id,name,slug', 'requester:id,name,email', 'approver:id,name,email'])
             ->when($request->filled('q'), function ($query) use ($request) {
                 $term = trim((string) $request->string('q'));
@@ -28,13 +30,16 @@ class PayoutMonitoringQuery
             ->withQueryString();
     }
 
-    public function summary(): array
+    public function summary(?User $actor = null): array
     {
+        $base = Payout::query()
+            ->when($actor?->isOrganizationAdmin(), fn ($query) => $query->whereIn('organization_id', $actor->managedOrganizationIds()));
+
         return [
-            'total' => Payout::query()->count(),
-            'requested' => Payout::query()->where('status', 'requested')->count(),
-            'approved' => Payout::query()->where('status', 'approved')->count(),
-            'pending_amount' => Payout::query()->whereIn('status', ['requested', 'approved'])->sum('amount'),
+            'total' => (clone $base)->count(),
+            'requested' => (clone $base)->where('status', 'requested')->count(),
+            'approved' => (clone $base)->where('status', 'approved')->count(),
+            'pending_amount' => (clone $base)->whereIn('status', ['requested', 'approved'])->sum('amount'),
         ];
     }
 }

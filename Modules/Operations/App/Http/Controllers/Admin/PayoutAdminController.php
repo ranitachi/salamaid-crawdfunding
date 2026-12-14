@@ -33,8 +33,8 @@ class PayoutAdminController extends Controller
         $this->authorize('viewAny', Payout::class);
 
         return view('admin.payouts.index', [
-            'payouts' => $this->query->paginate($request),
-            'summary' => $this->query->summary(),
+            'payouts' => $this->query->paginate($request, 15, $request->user()),
+            'summary' => $this->query->summary($request->user()),
         ]);
     }
 

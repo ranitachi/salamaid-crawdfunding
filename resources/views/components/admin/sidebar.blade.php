@@ -8,8 +8,8 @@
         ['label' => 'Pembayaran', 'icon' => '▣', 'path' => '/admin/payments', 'match' => 'admin/payments*', 'permissions' => ['payments.view', 'payments.manage']],
         ['label' => 'Transaksi Mayar', 'icon' => '↗', 'path' => '/admin/mayar-transactions', 'match' => 'admin/mayar-transactions*', 'permissions' => ['payments.view', 'payments.manage']],
         ['label' => 'Payout', 'icon' => '⇢', 'path' => '/admin/payouts', 'match' => 'admin/payouts*', 'permissions' => ['payouts.view', 'payouts.manage']],
-        ['label' => 'Rekonsiliasi payout', 'icon' => '≋', 'path' => '/admin/payouts-reconciliation', 'match' => 'admin/payouts-reconciliation', 'permissions' => ['payouts.view', 'payouts.manage']],
-        ['label' => 'Saku Kebaikan', 'icon' => '◎', 'path' => '/admin/saku', 'match' => 'admin/saku*', 'permissions' => ['payouts.view', 'payouts.manage']],
+        ['label' => 'Rekonsiliasi payout', 'icon' => '≋', 'path' => '/admin/payouts-reconciliation', 'match' => 'admin/payouts-reconciliation', 'permissions' => ['payouts.view', 'payouts.manage'], 'platform_only' => true],
+        ['label' => 'Saku Kebaikan', 'icon' => '◎', 'path' => '/admin/saku', 'match' => 'admin/saku*', 'permissions' => ['payouts.view', 'payouts.manage'], 'platform_only' => true],
         ['label' => 'Banner promo', 'icon' => '▣', 'path' => '/admin/promo-banners', 'match' => 'admin/promo-banners*', 'permissions' => ['categories.manage']],
     ];
     $managementItems = [
@@ -27,7 +27,8 @@
     if ($managedOrganization) {
         $items[] = ['label' => 'Profil Lembaga', 'icon' => '◈', 'path' => route('admin.organizations.settings.edit', $managedOrganization), 'match' => 'admin/organizations/'.$managedOrganization->id.'/settings', 'permissions' => ['organizations.manage']];
     }
-    $canSee = fn (array $item): bool => auth()->user()?->hasAnyAdminPermission(...$item['permissions']) ?? false;
+    $canSee = fn (array $item): bool => (! ($item['platform_only'] ?? false) || ! (auth()->user()?->isOrganizationAdmin() ?? false))
+        && (auth()->user()?->hasAnyAdminPermission(...$item['permissions']) ?? false);
 @endphp
 
 <aside class="admin-sidebar" data-admin-sidebar data-admin-close-sidebar>
