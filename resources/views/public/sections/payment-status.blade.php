@@ -53,7 +53,16 @@
             <span class="ph-panel__pill">{{ $statusLabels[$status] ?? ucfirst($status) }}</span>
         </div>
         <dl class="ph-details">
-            <div><dt>Nomor transaksi</dt><dd>{{ $payment?->order_id ?? $donation->ref_code ?? $donation->id }}</dd></div>
+            <div>
+                <dt>No. referensi</dt>
+                <dd>
+                    @php($receiptNumber = $donation->receipt_number ?: ($payment?->order_id ?? $donation->id))
+                    <button class="phs-copy" type="button" data-copy="{{ $receiptNumber }}" aria-label="Salin nomor referensi {{ $receiptNumber }}">
+                        {{ $receiptNumber }}
+                        <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+                    </button>
+                </dd>
+            </div>
             <div><dt>Waktu transaksi</dt><dd>{{ ($payment?->paid_at ?? $donation->created_at)?->translatedFormat('d M Y, H:i') }}</dd></div>
             <div><dt>Kampanye</dt><dd>{{ $campaign?->title ?? 'Salamaid' }}</dd></div>
             @if ($campaign?->organization)
@@ -62,8 +71,13 @@
             @if ($payment?->channel_code)
                 <div><dt>Metode</dt><dd>{{ strtoupper($payment->channel_code) }}</dd></div>
             @endif
-            @if ((int) $donation->fee_platform > 0 || (int) $donation->fee_channel > 0)
-                <div><dt>Biaya layanan</dt><dd>Rp {{ number_format((int) $donation->fee_platform + (int) $donation->fee_channel, 0, ',', '.') }}</dd></div>
+            {{-- Penamaan dan arti angka dijaga sama dengan halaman bukti donasi. --}}
+            @php($fee = (int) $donation->fee_platform + (int) $donation->fee_channel)
+            @if ($fee > 0 && $campaign?->fee_mode === 'donor')
+                <div><dt>Donasi</dt><dd>Rp {{ number_format((int) $donation->gross_amount - $fee, 0, ',', '.') }}</dd></div>
+                <div><dt>Infaq ekosistem Salamaid</dt><dd>Rp {{ number_format($fee, 0, ',', '.') }}</dd></div>
+            @elseif ($fee > 0)
+                <div><dt>Biaya layanan</dt><dd>Ditanggung lembaga</dd></div>
                 <div><dt>Diterima lembaga</dt><dd>Rp {{ number_format((int) $donation->net_amount, 0, ',', '.') }}</dd></div>
             @endif
         </dl>

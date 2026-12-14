@@ -11,13 +11,14 @@ use Illuminate\Support\Facades\Route;
 class RouteServiceProvider extends ServiceProvider
 {
     /**
-     * The path to your application's "home" route.
+     * Tujuan pengguna yang sudah masuk, dipakai middleware guest.
      *
-     * Typically, users are redirected here after authentication.
+     * Nilai bawaan Laravel '/home' tidak pernah ada di aplikasi ini, sehingga
+     * membuka /login dalam keadaan sudah masuk berakhir di halaman 404.
      *
      * @var string
      */
-    public const HOME = '/home';
+    public const HOME = '/account';
 
     /**
      * Define your route model bindings, pattern filters, and other route configuration.

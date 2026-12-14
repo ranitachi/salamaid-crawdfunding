@@ -220,6 +220,21 @@ class PublicLoginTest extends TestCase
             ->assertSee('Isi saldo');
     }
 
+    public function test_an_already_signed_in_visitor_is_not_sent_to_a_dead_page(): void
+    {
+        $donor = $this->donor();
+        $this->post(route('public.login.store'), [
+            'email' => $donor->email,
+            'password' => self::PASSWORD,
+        ]);
+
+        // Middleware guest memakai RouteServiceProvider::HOME; nilai bawaan
+        // '/home' tidak ada di aplikasi ini dan berakhir 404.
+        $this->get(route('public.login'))->assertRedirect(route('public.account'));
+        $this->get(route('public.register'))->assertRedirect(route('public.account'));
+        $this->followingRedirects()->get(route('public.login'))->assertOk();
+    }
+
     public function test_logout_returns_to_the_public_home_as_a_guest(): void
     {
         $donor = $this->donor();

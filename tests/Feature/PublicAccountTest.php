@@ -93,7 +93,7 @@ class PublicAccountTest extends TestCase
         $donation = Donation::create(['campaign_id' => $this->campaign()->id, 'user_id' => $owner->id, 'gross_amount' => 50000, 'net_amount' => 50000, 'method' => 'mayar', 'status' => 'paid', 'paid_at' => now()]);
 
         $this->actingAs($other)->get(route('public.receipt', $donation))->assertNotFound();
-        $this->actingAs($owner)->get(route('public.receipt', $donation))->assertOk()->assertSee('E-kwitansi resmi');
+        $this->actingAs($owner)->get(route('public.receipt', $donation))->assertOk()->assertSee('Rincian transaksi');
     }
 
     public function test_owner_can_download_receipt_as_pdf(): void

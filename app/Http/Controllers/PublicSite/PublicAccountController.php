@@ -89,7 +89,14 @@ class PublicAccountController extends Controller
     public function receipt(Request $request, Donation $donation): View
     {
         abort_unless((string) $donation->user_id === (string) $request->user()->getKey(), 404);
-        $donation->load(['campaign:id,title,slug', 'payment']);
+        // Kartu kampanye pada kwitansi butuh gambar, kategori, dan lembaganya.
+        $donation->load([
+            'campaign:id,title,slug,cover_url,category_id,organization_id,fee_mode',
+            'campaign.category:id,name',
+            'campaign.organization:id,name,slug',
+            'payment',
+        ]);
+
         return view('public.receipt', compact('donation'));
     }
 

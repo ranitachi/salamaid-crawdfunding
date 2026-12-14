@@ -2883,6 +2883,152 @@ span.ph-topbar__icon {
     letter-spacing: -.02em;
 }
 
+/* Nominal pada pil, seperti mockup konfirmasi pembayaran. */
+.phs-hero__amount {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 6px 18px;
+    border-radius: 999px;
+    background: var(--ps-surface-lowest);
+}
+
+.phs-hero__amount small {
+    color: var(--ps-on-surface-variant);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.phs-hero__amount strong {
+    margin-top: 0;
+}
+
+/* Kartu kampanye pada bukti donasi. */
+.phs-campaign {
+    display: flex;
+    gap: var(--ps-space-sm);
+    padding: var(--ps-space-sm);
+    border-radius: var(--ps-radius-lg);
+    background: var(--ps-surface-lowest);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+}
+
+.phs-campaign__media {
+    display: grid;
+    overflow: hidden;
+    flex-shrink: 0;
+    width: 76px;
+    height: 76px;
+    place-items: center;
+    border-radius: var(--ps-radius);
+    background: var(--ps-surface-high);
+    color: var(--ps-outline);
+}
+
+.phs-campaign__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.phs-campaign__body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.phs-campaign__tag {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e9f8ee;
+    color: #0f7a3d;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.phs-campaign__tag .material-symbols-outlined {
+    font-size: 12px;
+}
+
+.phs-campaign h3 {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.phs-campaign h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.phs-campaign p {
+    overflow: hidden;
+    margin: 0;
+    color: var(--ps-on-surface-variant);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Nomor referensi yang bisa disalin. */
+.phs-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ps-primary);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.phs-copy .material-symbols-outlined {
+    font-size: 15px;
+}
+
+.phs-assurance {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: var(--ps-space-sm) var(--ps-space-md);
+    border-radius: var(--ps-radius-lg);
+    background: var(--ps-surface-low);
+}
+
+.phs-assurance .material-symbols-outlined {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--ps-secondary);
+    font-size: 20px;
+}
+
+.phs-assurance strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.phs-assurance small {
+    display: block;
+    margin-top: 2px;
+    color: var(--ps-on-surface-variant);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
 .phs-prayer {
     display: flex;
     align-items: flex-start;

@@ -207,6 +207,34 @@ document.querySelectorAll('[data-copy]').forEach((button) => {
     });
 });
 
+// Ajakan berbagi kabar donasi. Web Share API bila tersedia, selebihnya
+// menyalin tautan kampanye supaya tombolnya tidak pernah mati.
+document.querySelectorAll('[data-share-url]').forEach((button) => {
+    button.addEventListener('click', async () => {
+        const { shareUrl, shareTitle, shareText } = button.dataset;
+        const label = button.querySelector('.material-symbols-outlined');
+
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+                return;
+            } catch (_) {
+                return; // dibatalkan pengguna
+            }
+        }
+
+        try {
+            await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+            if (!label) return;
+            const previous = label.textContent;
+            label.textContent = 'check';
+            window.setTimeout(() => { label.textContent = previous; }, 1600);
+        } catch (_) {
+            /* clipboard ditolak browser; abaikan */
+        }
+    });
+});
+
 // Ringkasan checkout mengikuti nominal yang sedang dipilih.
 //
 // Perhitungan biaya di sini hanya untuk pratinjau. Yang mengikat tetap

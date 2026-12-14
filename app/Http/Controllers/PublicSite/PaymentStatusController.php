@@ -16,7 +16,13 @@ class PaymentStatusController extends Controller
     public function show(Request $request, Donation $donation, SyncPaymentStatusAction $sync): View
     {
         $this->authorizeAccess($request, $donation);
-        $donation->load(['payment', 'campaign:id,title,slug']);
+        // fee_mode menentukan arti baris biaya, dan organization_id dibutuhkan
+        // relasi lembaga; tanpa keduanya halaman diam-diam kehilangan info.
+        $donation->load([
+            'payment',
+            'campaign:id,title,slug,fee_mode,organization_id',
+            'campaign.organization:id,name',
+        ]);
 
         // Mayar redirects the browser to this signed URL after checkout. The
         // redirect itself is not payment proof, so confirm the status with
