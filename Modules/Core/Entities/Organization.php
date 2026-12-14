@@ -14,7 +14,7 @@ class Organization extends Model
     public $incrementing = false;
     protected $keyType = 'string';
     protected $fillable = [
-        'slug','name','organization_type','responsible_name','logo_url','banner_url','description','tagline','address','city','province',
+        'slug','name','organization_type','responsible_name','logo_url','favicon_url','banner_url','description','tagline','address','city','province',
         'contact_email','contact_phone','website_url','instagram_url','facebook_url','whatsapp_url',
         'primary_color','secondary_color','bank_account_json','verified_at',
         'status','application_reference','verification_document_path','rejection_reason','suspension_reason','reviewed_by',

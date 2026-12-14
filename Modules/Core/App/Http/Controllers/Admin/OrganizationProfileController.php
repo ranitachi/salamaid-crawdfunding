@@ -26,12 +26,16 @@ class OrganizationProfileController extends Controller
         $before = $organization->only([
             'tagline', 'description', 'address', 'contact_email', 'contact_phone',
             'website_url', 'instagram_url', 'facebook_url', 'whatsapp_url',
-            'primary_color', 'secondary_color', 'logo_url', 'banner_url',
+            'primary_color', 'secondary_color', 'logo_url', 'favicon_url', 'banner_url',
         ]);
-        $values = $request->safe()->except(['logo', 'banner']);
+        $values = $request->safe()->except(['logo', 'favicon', 'banner']);
 
         if ($request->hasFile('logo')) {
             $values['logo_url'] = $this->storeAsset($request->file('logo'), $organization->logo_url, 'logo');
+        }
+
+        if ($request->hasFile('favicon')) {
+            $values['favicon_url'] = $this->storeAsset($request->file('favicon'), $organization->favicon_url, 'favicon');
         }
 
         if ($request->hasFile('banner')) {
@@ -67,6 +71,6 @@ class OrganizationProfileController extends Controller
 
     private function auditValues(array $values): array
     {
-        return collect($values)->except(['logo_url', 'banner_url'])->map(fn ($value) => is_scalar($value) || $value === null ? $value : '[redacted]')->all();
+        return collect($values)->except(['logo_url', 'favicon_url', 'banner_url'])->map(fn ($value) => is_scalar($value) || $value === null ? $value : '[redacted]')->all();
     }
 }

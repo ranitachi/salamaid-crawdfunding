@@ -30,6 +30,7 @@ class OrganizationProfileUpdateRequest extends FormRequest
             'primary_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'secondary_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,svg', 'max:2048'],
+            'favicon' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,ico,svg', 'max:512'],
             'banner' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
         ];
     }

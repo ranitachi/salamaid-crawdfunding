@@ -18,7 +18,9 @@ class OrganizationReviewTest extends AdminReviewTestCase
         $organization = $this->organization('verified');
         OrganizationMember::create(['organization_id' => $organization->id, 'user_id' => $admin->id, 'role' => 'owner']);
 
-        $this->actingAs($admin)->get(route('admin.organizations.settings.edit', $organization))->assertOk();
+        $this->actingAs($admin)->get(route('admin.organizations.settings.edit', $organization))
+            ->assertOk()
+            ->assertSee('/icon/icon-web.png?v=salamaid-20261214');
         $this->actingAs($admin)->put(route('admin.organizations.settings.update', $organization), [
             'tagline' => 'Bersama menghadirkan dampak',
             'description' => 'Profil publik baru',
@@ -28,12 +30,17 @@ class OrganizationReviewTest extends AdminReviewTestCase
             'primary_color' => '#AA0000',
             'secondary_color' => '#FFF1F0',
             'logo' => UploadedFile::fake()->image('logo.png'),
+            'favicon' => UploadedFile::fake()->image('favicon.png'),
         ])->assertRedirect(route('admin.organizations.settings.edit', $organization));
 
         $organization->refresh();
         $this->assertSame('Bersama menghadirkan dampak', $organization->tagline);
         $this->assertSame('#AA0000', $organization->primary_color);
         $this->assertNotEmpty($organization->logo_url);
+        $this->assertNotEmpty($organization->favicon_url);
+        $this->actingAs($admin)->get(route('admin.organizations.settings.edit', $organization))
+            ->assertOk()
+            ->assertSee($organization->favicon_url.'?v=salamaid-20261214');
         $this->assertDatabaseHas('admin_audit_logs', ['action' => 'organization.profile.updated', 'subject_id' => $organization->id]);
     }
 

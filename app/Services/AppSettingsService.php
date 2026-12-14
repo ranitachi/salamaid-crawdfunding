@@ -45,7 +45,7 @@ class AppSettingsService
         // Header publik memakai lockup mendatar (ikon + wordmark) seperti
         // mockup; logo_url yang kotak tetap dipakai admin dan ikon aplikasi.
         'public_logo_url' => '/icon/logo-salamaid.png',
-        'favicon_url' => '/icon/salamaid-favicon.svg',
+        'favicon_url' => '/icon/icon-web.png',
         'contact_email' => '',
         'contact_phone' => '',
         'contact_address' => '',
@@ -109,6 +109,27 @@ class AppSettingsService
     public function publicShellNavigation(): array
     {
         return $this->navigationFor('public_shell_navigation', self::PUBLIC_SHELL_NAVIGATION_DEFAULTS, 2);
+    }
+
+    public function resolveFaviconUrl(?string $overrideUrl = null): string
+    {
+        if (filled($overrideUrl)) {
+            return (string) $overrideUrl;
+        }
+
+        $user = auth()->user();
+        if ($user && method_exists($user, 'isOrganizationAdmin') && $user->isOrganizationAdmin()) {
+            $orgFavicon = \Modules\Core\Entities\Organization::query()
+                ->whereIn('id', $user->managedOrganizationIds())
+                ->whereNotNull('favicon_url')
+                ->value('favicon_url');
+
+            if (filled($orgFavicon)) {
+                return (string) $orgFavicon;
+            }
+        }
+
+        return (string) ($this->all()['favicon_url'] ?? self::BRAND_DEFAULTS['favicon_url']);
     }
 
     /**
