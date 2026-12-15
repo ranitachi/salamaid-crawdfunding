@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\PublicSite;
 
 use App\Http\Controllers\Controller;
+use App\Services\ImageUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Modules\Catalog\App\Services\CampaignImageService;
 use Modules\Catalog\Entities\Campaign;
 use Modules\Core\Entities\Category;
 use Modules\Core\Entities\Organization;
@@ -34,7 +34,7 @@ class OrganizationWorkspaceController extends Controller
         ]);
     }
 
-    public function storeCampaign(Request $request, CampaignImageService $images): RedirectResponse
+    public function storeCampaign(Request $request, ImageUploadService $images): RedirectResponse
     {
         $user = $request->user();
         abort_unless($user?->isOrganizationAdmin(), 403);

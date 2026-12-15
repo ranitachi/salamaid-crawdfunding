@@ -169,6 +169,14 @@ class PublicLoginTest extends TestCase
         $response->assertDontSee(route('public.wallet'), false);
 
         $this->get(route('public.org.campaigns.create'))->assertOk()->assertSee('Galang Dana Baru');
+        $this->post(route('public.org.campaigns.store'), [
+            'organization_id' => $organization->id,
+            'title' => 'Kampanye Mobile Lembaga',
+            'target_amount' => 5_000_000,
+            'fee_mode' => 'organization',
+            'description' => 'Deskripsi kampanye mobile lembaga.',
+        ])->assertRedirect(route('public.org.campaigns.create'));
+        $this->assertDatabaseHas('campaigns', ['title' => 'Kampanye Mobile Lembaga', 'status' => 'draft']);
         $this->get(route('public.org.payouts'))->assertOk()->assertSee('Pencairan Dana');
     }
 
