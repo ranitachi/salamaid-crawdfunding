@@ -311,31 +311,33 @@
 }
 
 .ps-tabbar__item small,
+.ps-tabbar__fab {
+    color: var(--ps-on-surface-variant);
+}
+
 .ps-tabbar__fab small {
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: .02em;
     line-height: 1.2;
-}
-
-.ps-tabbar__item.is-active {
-    color: var(--ps-primary);
-}
-
-.ps-tabbar__fab {
-    color: var(--ps-primary);
+    white-space: nowrap;
 }
 
 .ps-tabbar__fab-button {
     display: grid;
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
+    margin-top: -22px;
     place-items: center;
     border-radius: 999px;
     background: var(--ps-primary);
     color: var(--ps-on-primary);
     box-shadow: 0 6px 16px rgb(188 0 4 / 32%);
     transition: transform .15s ease;
+}
+
+.ps-tabbar__item.is-active {
+    color: var(--ps-primary);
 }
 
 .ps-tabbar__fab:active .ps-tabbar__fab-button {

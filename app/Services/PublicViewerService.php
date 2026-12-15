@@ -33,8 +33,8 @@ class PublicViewerService
                 'unreadCount' => 0,
                 'wallet' => null,
                 'banners' => $this->banners('donor'),
-                'navigation' => null,
-                'fab' => null,
+                'navigation' => $this->guestNavigation(),
+                'fab' => $this->guestFab(),
             ];
         }
 
@@ -89,9 +89,25 @@ class PublicViewerService
      *
      * @return array{label: string, url: string}
      */
+    private function guestNavigation(): array
+    {
+        return [
+            ['label' => 'Beranda', 'icon' => 'home', 'route' => 'public.home'],
+            ['label' => 'Program', 'icon' => 'grid_view', 'route' => 'public.program'],
+            ['label' => 'Inbox', 'icon' => 'receipt_long', 'route' => 'public.inbox'],
+            ['label' => 'Profil', 'icon' => 'apartment', 'route' => 'public.account'],
+        ];
+    }
+
+    /** @return array{label: string, url: string} */
+    private function guestFab(): array
+    {
+        return ['label' => 'Galang Dana', 'url' => route('public.partner.register')];
+    }
+
     private function organizationFab(): array
     {
-        return ['label' => 'Galang baru', 'url' => route('public.org.campaigns.create')];
+        return ['label' => 'Galang Dana', 'url' => route('public.org.campaigns.create')];
     }
 
 

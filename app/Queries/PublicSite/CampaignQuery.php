@@ -72,7 +72,7 @@ class CampaignQuery
             return new LengthAwarePaginator([], 0, $perPage, 1, ['path' => $request->url()]);
         }
 
-        return $this->base()
+        $query = $this->base()
             ->when($request->filled('q'), function (Builder $query) use ($request): void {
                 $term = trim((string) $request->string('q'));
                 $query->where(function (Builder $query) use ($term): void {
@@ -81,17 +81,71 @@ class CampaignQuery
                         ->orWhereHas('organization', fn (Builder $organization) => $organization->where('name', 'like', "%{$term}%"));
                 });
             })
-            ->when($request->filled('category'), fn (Builder $query) => $query->whereHas('category', fn (Builder $category) => $category->where('slug', $request->string('category'))))
-            ->latest('published_at')
-            ->paginate($perPage)
-            ->withQueryString();
+            ->when($request->filled('category'), fn (Builder $query) => $query->whereHas('category', fn (Builder $category) => $category->where('slug', $request->string('category'))));
+
+        $statusFilter = $request->string('status_filter')->toString();
+        if ($statusFilter === 'urgent') {
+            $query->whereNotNull('deadline_at')->where('deadline_at', '<=', now()->addDays(14));
+        } elseif ($statusFilter === 'routine') {
+            $query->whereNull('deadline_at');
+        } elseif ($statusFilter === 'almost_done') {
+            $query->where('target_amount', '>', 0)->whereRaw('collected_amount >= target_amount * 0.75');
+        }
+
+        $orgTypes = array_filter((array) $request->input('org_type', []));
+        if ($orgTypes !== []) {
+            $query->whereHas('organization', function (Builder $org) use ($orgTypes): void {
+                $org->where(function (Builder $sub) use ($orgTypes): void {
+                    if (in_array('yayasan', $orgTypes, true)) {
+                        $sub->orWhereIn('organization_type', ['yayasan', 'lembaga']);
+                    }
+                    if (in_array('mitra', $orgTypes, true)) {
+                        $sub->orWhere('status', 'verified');
+                    }
+                    if (in_array('komunitas', $orgTypes, true)) {
+                        $sub->orWhere('organization_type', 'komunitas')
+                            ->orWhere('name', 'like', '%Komunitas%');
+                    }
+                });
+            });
+        }
+
+        $region = $request->string('region')->toString();
+        $regionKeywords = match ($region) {
+            'jawa' => ['jawa', 'jakarta', 'bandung', 'surabaya', 'semarang', 'yogyakarta', 'jogja', 'bogor', 'depok', 'tangerang', 'bekasi', 'banten'],
+            'sumatera' => ['sumatera', 'sumatra', 'aceh', 'padang', 'medan', 'palembang', 'lampung', 'riau', 'jambi', 'bengkulu'],
+            'timur' => ['papua', 'maluku', 'ntt', 'ntb', 'sulawesi', 'kalimantan', 'timur', '3t', 'flores', 'lombok'],
+            default => [],
+        };
+        if ($regionKeywords !== []) {
+            $query->where(function (Builder $sub) use ($regionKeywords): void {
+                foreach ($regionKeywords as $word) {
+                    $sub->orWhere('location_label', 'like', "%{$word}%");
+                }
+            });
+        }
+
+        $sort = $request->string('sort')->toString();
+        match ($sort) {
+            'urgent', 'ending_soon' => $query->orderByRaw('CASE WHEN deadline_at IS NULL THEN 1 ELSE 0 END, deadline_at ASC')->latest('published_at'),
+            'most_collected' => $query->orderByDesc('collected_amount')->latest('published_at'),
+            'near_target' => $query->orderByRaw('CASE WHEN target_amount > 0 THEN CASE WHEN collected_amount >= target_amount THEN 1.0 ELSE (collected_amount * 1.0 / target_amount) END ELSE 0 END DESC')->latest('published_at'),
+            default => $query->latest('published_at'),
+        };
+
+        return $query->paginate($perPage)->withQueryString();
     }
 
     public function categories(): Collection
     {
         if (! Schema::hasTable('categories') || ! Schema::hasTable('campaigns')) return collect();
 
-        return Category::query()->active()->whereHas('campaigns', fn (Builder $campaign) => $campaign->where('status', 'published'))->orderBy('name')->get(['id', 'name', 'slug', 'icon']);
+        return Category::query()
+            ->active()
+            ->whereHas('campaigns', fn (Builder $campaign) => $campaign->where('status', 'published'))
+            ->withCount(['campaigns as published_campaigns_count' => fn (Builder $campaign) => $campaign->where('status', 'published')])
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug', 'icon']);
     }
 
     /**

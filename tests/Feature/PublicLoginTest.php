@@ -174,11 +174,10 @@ class PublicLoginTest extends TestCase
 
     public function test_only_an_organization_gets_the_centre_button(): void
     {
-        // Tamu: tidak ada tombol tengah, tetapi jalur jadi mitra tetap ada
-        // sebagai tile di beranda.
+        // Tamu: tombol tengah mengarah ke pendaftaran mitra.
         $this->get(route('public.home'))
             ->assertOk()
-            ->assertDontSee('ps-tabbar__fab', false)
+            ->assertSee('ps-tabbar__fab', false)
             ->assertSee(route('public.partner.register'), false);
 
         // Individu yang sudah masuk tidak menggalang dana mandiri.
