@@ -107,7 +107,7 @@ class PublicViewerService
 
     private function organizationFab(): array
     {
-        return ['label' => 'Galang Dana', 'url' => route('public.org.campaigns.create')];
+        return ['label' => 'Galang Dana', 'url' => route('public.org.campaigns.index')];
     }
 
 
@@ -132,7 +132,7 @@ class PublicViewerService
             'primaryAction' => ['icon' => 'add', 'label' => 'Ajukan pencairan', 'url' => route('public.org.payouts')],
             'historyAction' => ['icon' => 'history', 'label' => 'Riwayat pencairan', 'url' => route('public.org.payouts')],
             'actions' => [
-                ['icon' => 'add_circle', 'tint' => '', 'label' => 'Galang baru', 'url' => route('public.org.campaigns.create')],
+                ['icon' => 'add_circle', 'tint' => '', 'label' => 'Galang baru', 'url' => route('public.org.campaigns.index')],
                 ['icon' => 'calculate', 'tint' => 'teal', 'label' => 'Penyaluran dana', 'url' => route('public.org.payouts')],
                 ['icon' => 'campaign', 'tint' => 'amber', 'label' => 'Kabar terbaru', 'url' => route('admin.campaigns.index')],
                 ['icon' => 'receipt_long', 'tint' => 'green', 'label' => 'Laporan SPJ', 'url' => route('admin.campaigns.index')],

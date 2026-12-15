@@ -159,24 +159,36 @@ class PublicLoginTest extends TestCase
         $response->assertSee('Pencairan');
         $response->assertDontSee('Saku Kebaikan');
 
-        // Admin lembaga sudah mitra: tombol tengah membuka penyusun kampanye mobile.
+        // Admin lembaga sudah mitra: tombol tengah membuka halaman riwayat galang dana.
         $response->assertSee('ps-tabbar__fab', false);
-        $response->assertSee(route('public.org.campaigns.create'), false);
+        $response->assertSee(route('public.org.campaigns.index'), false);
         $response->assertDontSee(route('public.partner.register'), false);
 
         // Tab Pencairan mengurus kas lembaga, bukan Saku Kebaikan pribadi.
         $response->assertSee(route('public.org.payouts'), false);
         $response->assertDontSee(route('public.wallet'), false);
 
-        $this->get(route('public.org.campaigns.create'))->assertOk()->assertSee('Galang Dana Baru');
+        $this->get(route('public.org.campaigns.index'))->assertOk()->assertSee('Galang Dana Organisasi');
+        $this->get(route('public.org.campaigns.create'))->assertOk()->assertSee('Buat Program Baru');
         $this->post(route('public.org.campaigns.store'), [
             'organization_id' => $organization->id,
             'title' => 'Kampanye Mobile Lembaga',
             'target_amount' => 5_000_000,
             'fee_mode' => 'organization',
             'description' => 'Deskripsi kampanye mobile lembaga.',
-        ])->assertRedirect(route('public.org.campaigns.create'));
-        $this->assertDatabaseHas('campaigns', ['title' => 'Kampanye Mobile Lembaga', 'status' => 'draft']);
+            'agree_terms' => '1',
+        ])->assertRedirect();
+
+        $created = \Modules\Catalog\Entities\Campaign::where('title', 'Kampanye Mobile Lembaga')->firstOrFail();
+        $this->assertSame('draft', $created->status);
+
+        $this->get(route('public.org.campaigns.preview', $created))->assertOk()->assertSee('Pratinjau Kampanye');
+        $this->post(route('public.org.campaigns.submit', $created))
+            ->assertRedirect(route('public.org.campaigns.moderation', $created));
+
+        $created->refresh();
+        $this->assertSame('under_review', $created->status);
+        $this->get(route('public.org.campaigns.moderation', $created))->assertOk()->assertSee('Pengajuan Berhasil Dikirim!');
         $this->get(route('public.org.payouts'))->assertOk()->assertSee('Pencairan Dana');
     }
 

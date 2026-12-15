@@ -84,8 +84,12 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/account/donations/{donation}/receipt', [PublicAccountController::class, 'receipt'])->name('public.receipt');
     Route::get('/account/donations/{donation}/receipt/download', [PublicAccountController::class, 'downloadReceipt'])->name('public.receipt.download');
     Route::post('/account/donations/{donation}/regenerate-payment', [PublicAccountController::class, 'regeneratePayment'])->name('public.receipt.regenerate-payment');
+    Route::get('/lembaga/galang-dana', [OrganizationWorkspaceController::class, 'campaigns'])->name('public.org.campaigns.index');
     Route::get('/lembaga/galang-baru', [OrganizationWorkspaceController::class, 'createCampaign'])->name('public.org.campaigns.create');
     Route::post('/lembaga/galang-baru', [OrganizationWorkspaceController::class, 'storeCampaign'])->name('public.org.campaigns.store');
+    Route::get('/lembaga/galang-baru/{campaign}/pratinjau', [OrganizationWorkspaceController::class, 'previewCampaign'])->name('public.org.campaigns.preview');
+    Route::post('/lembaga/galang-baru/{campaign}/ajukan', [OrganizationWorkspaceController::class, 'submitCampaign'])->name('public.org.campaigns.submit');
+    Route::get('/lembaga/galang-baru/{campaign}/moderasi', [OrganizationWorkspaceController::class, 'moderationStatus'])->name('public.org.campaigns.moderation');
     Route::get('/lembaga/pencairan', [OrganizationWorkspaceController::class, 'payouts'])->name('public.org.payouts');
     Route::post('/lembaga/pencairan', [OrganizationWorkspaceController::class, 'storePayout'])->name('public.org.payouts.store');
 });
