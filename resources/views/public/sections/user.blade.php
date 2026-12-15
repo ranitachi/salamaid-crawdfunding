@@ -1,42 +1,115 @@
-{{-- Akun tamu mengikuti desain Stitch Des 2026. Nama aplikasi berasal dari pengaturan aplikasi. --}}
+{{-- Halaman /user (tamu) mengikuti desain Stitch Des 2026. --}}
 @php($appName = $brand['app_name'] ?? app(\App\Services\AppSettingsService::class)->all()['app_name'] ?? 'Salamaid')
-<section class="pha">
+<section class="phuser">
+    {{-- Gateway Banner --}}
+    <div class="phuser__gateway">
+        <div class="phuser__gateway-glow"></div>
+        <span class="phuser__gateway-bg-icon material-symbols-outlined" aria-hidden="true">volunteer_activism</span>
 
-    <header class="ph-page-head">
-        <h1>Akun</h1>
-        <p>Masuk untuk menyimpan riwayat donasi dan mengikuti kabar program.</p>
-    </header>
+        <span class="phuser__gateway-pill">
+            <span class="material-symbols-outlined" aria-hidden="true">stars</span>
+            <span>Akses Penuh Amanah</span>
+        </span>
+        <h1>Yuk masuk untuk kemudahan donasi dan pantau berkah amalan!</h1>
+        <p>Sinkronkan histori donasi, bukti pembayaran, dan kabar penyaluran resmi dari lembaga terverifikasi.</p>
 
-    <section class="pha-guest">
-        <span class="pha-guest__icon material-symbols-outlined" aria-hidden="true">account_circle</span>
-        <h2>Akses penuh amanah</h2>
-        <p>Masuk untuk kemudahan berdonasi, menyimpan bukti donasi, dan memantau penyaluran kebaikan Anda.</p>
-        <a class="ph-button" href="{{ route('public.login') }}"><span class="material-symbols-outlined" aria-hidden="true">login</span>Masuk sekarang</a>
-        <small>Belum punya akun? <a href="{{ route('public.register') }}">Daftar sekarang</a></small>
-    </section>
-
-    <div class="ph-label">
-        <h2>Program &amp; layanan kebaikan</h2>
+        <a class="phuser__login-btn" href="{{ route('public.login') }}">
+            <span class="material-symbols-outlined" aria-hidden="true">login</span>
+            <span>Masuk Sekarang</span>
+        </a>
+        <div class="phuser__register-line">
+            Belum punya akun? <a href="{{ route('public.register') }}">Daftar sekarang</a>
+        </div>
     </div>
-    <section class="ph-panel">
-        <nav class="ph-rows">
-            <a href="{{ route('public.program') }}"><span class="ph-rows__icon ph-rows__icon--primary material-symbols-outlined" aria-hidden="true">grid_view</span><span><b>Katalog program</b><small>Jelajahi kampanye terverifikasi</small></span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
-            <a href="{{ route('public.organizations.index') }}"><span class="ph-rows__icon ph-rows__icon--secondary material-symbols-outlined" aria-hidden="true">domain</span><span><b>Lembaga terverifikasi</b><small>Lihat profil dan program tiap lembaga</small></span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
-            <a href="{{ route('public.partner.register') }}"><span class="ph-rows__icon material-symbols-outlined" aria-hidden="true">domain_add</span><span><b>Galang dana sebagai lembaga</b><small>Ajukan lembaga Anda menjadi mitra</small></span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
-        </nav>
-    </section>
 
-    <div class="ph-label">
-        <h2>Seputar {{ $appName }}</h2>
+    {{-- Program & Layanan Kebaikan --}}
+    <div class="phuser__sec-head">
+        <h2>Program &amp; Layanan Kebaikan</h2>
     </div>
-    <section class="ph-panel">
-        <nav class="ph-rows">
-            <a href="{{ route('public.about') }}"><span class="ph-rows__icon material-symbols-outlined" aria-hidden="true">corporate_fare</span><span><b>Tentang kami</b></span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
-            <a href="{{ route('public.contact') }}"><span class="ph-rows__icon material-symbols-outlined" aria-hidden="true">phone</span><span><b>Kontak kami</b></span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
-            <a href="{{ route('public.terms') }}"><span class="ph-rows__icon material-symbols-outlined" aria-hidden="true">description</span><span><b>Syarat &amp; ketentuan</b></span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
-            <a href="{{ route('public.privacy') }}"><span class="ph-rows__icon material-symbols-outlined" aria-hidden="true">shield</span><span><b>Kebijakan privasi</b></span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
-            <a href="{{ route('public.help') }}"><span class="ph-rows__icon material-symbols-outlined" aria-hidden="true">quiz</span><span><b>Tanya jawab</b></span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></a>
-        </nav>
-    </section>
+    <div class="phuser__card-list">
+        <a class="phuser__row" href="{{ route('public.program') }}">
+            <span class="phuser__row-icon phuser__row-icon--amber"><span class="material-symbols-outlined" aria-hidden="true">grid_view</span></span>
+            <span class="phuser__row-text">
+                <b>Katalog Program</b>
+                <small>Jelajahi kampanye kebaikan terverifikasi</small>
+            </span>
+            <span class="material-symbols-outlined phuser__chev" aria-hidden="true">chevron_right</span>
+        </a>
+        <a class="phuser__row" href="{{ route('public.organizations.index') }}">
+            <span class="phuser__row-icon phuser__row-icon--green"><span class="material-symbols-outlined" aria-hidden="true">domain</span></span>
+            <span class="phuser__row-text">
+                <b>Lembaga Terverifikasi</b>
+                <small>Lihat profil dan laporan tiap mitra lembaga</small>
+            </span>
+            <span class="material-symbols-outlined phuser__chev" aria-hidden="true">chevron_right</span>
+        </a>
+        <a class="phuser__row" href="{{ route('public.partner.register') }}">
+            <span class="phuser__row-icon phuser__row-icon--red"><span class="material-symbols-outlined" aria-hidden="true">domain_add</span></span>
+            <span class="phuser__row-text">
+                <b>Galang Dana sebagai Lembaga</b>
+                <small>Ajukan yayasan atau komunitas menjadi mitra resmi</small>
+            </span>
+            <span class="material-symbols-outlined phuser__chev" aria-hidden="true">chevron_right</span>
+        </a>
+    </div>
 
+    {{-- Informasi Seputar Salamaid --}}
+    <div class="phuser__sec-head">
+        <h2>Informasi Seputar {{ $appName }}</h2>
+        <span class="phuser__audit-tag"><span class="material-symbols-outlined" aria-hidden="true">gavel</span> Audit Resmi</span>
+    </div>
+    <div class="phuser__card-list phuser__card-list--divided">
+        <a class="phuser__row" href="{{ route('public.about') }}">
+            <span class="material-symbols-outlined phuser__flat-icon" aria-hidden="true">corporate_fare</span>
+            <span class="phuser__row-text"><b>Tentang Kami &amp; Misi Kebaikan</b></span>
+            <span class="material-symbols-outlined phuser__chev" aria-hidden="true">open_in_new</span>
+        </a>
+        <a class="phuser__row" href="{{ route('public.organizations.index') }}">
+            <span class="material-symbols-outlined phuser__flat-icon phuser__flat-icon--green" aria-hidden="true">verified_user</span>
+            <span class="phuser__row-text">
+                <b>Legalitas Lembaga</b>
+                <small>Mitra terverifikasi &amp; audit berkala Salamaid</small>
+            </span>
+            <span class="material-symbols-outlined phuser__chev" aria-hidden="true">open_in_new</span>
+        </a>
+        <a class="phuser__row" href="{{ route('public.terms') }}">
+            <span class="material-symbols-outlined phuser__flat-icon" aria-hidden="true">description</span>
+            <span class="phuser__row-text"><b>Syarat &amp; Ketentuan Donasi</b></span>
+            <span class="material-symbols-outlined phuser__chev" aria-hidden="true">chevron_right</span>
+        </a>
+        <a class="phuser__row" href="{{ route('public.privacy') }}">
+            <span class="material-symbols-outlined phuser__flat-icon" aria-hidden="true">shield</span>
+            <span class="phuser__row-text"><b>Kebijakan Privasi &amp; Keamanan Data</b></span>
+            <span class="material-symbols-outlined phuser__chev" aria-hidden="true">chevron_right</span>
+        </a>
+        <a class="phuser__row" href="{{ route('public.help') }}">
+            <span class="material-symbols-outlined phuser__flat-icon" aria-hidden="true">quiz</span>
+            <span class="phuser__row-text"><b>Pusat Bantuan &amp; Tanya Jawab (FAQ)</b></span>
+            <span class="material-symbols-outlined phuser__chev" aria-hidden="true">chevron_right</span>
+        </a>
+    </div>
+
+    {{-- Layanan Donatur Card --}}
+    <a class="phuser__wa-card" href="{{ route('public.contact') }}">
+        <div class="phuser__wa-left">
+            <span class="phuser__wa-icon"><span class="material-symbols-outlined" aria-hidden="true">chat</span></span>
+            <div>
+                <b>Layanan Donatur &amp; Bantuan</b>
+                <small>Respon Cepat: Senin - Ahad (08:00 - 21:00 WIB)</small>
+            </div>
+        </div>
+        <span class="phuser__wa-pill">
+            <span>Hubungi</span>
+            <span class="material-symbols-outlined" aria-hidden="true">send</span>
+        </span>
+    </a>
+
+    {{-- Footer --}}
+    <div class="phuser__footer">
+        <p>© {{ date('Y') }} {{ $appName }}.<br>Amanah, Transparan, &amp; Terpercaya.</p>
+        <span class="phuser__version">
+            <span class="phuser__version-dot"></span>
+            <span>{{ $appName }} Web App</span>
+        </span>
+    </div>
 </section>

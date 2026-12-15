@@ -151,12 +151,7 @@ class PublicViewerService
             'infoAction' => ['icon' => 'info', 'label' => 'Cara kerja Saku Kebaikan', 'url' => route('public.help')],
             'primaryAction' => ['icon' => 'add', 'label' => 'Isi saldo', 'url' => route('public.wallet')],
             'historyAction' => ['icon' => 'history', 'label' => 'Mutasi saldo', 'url' => route('public.wallet')],
-            'actions' => [
-                ['icon' => 'add_circle', 'tint' => '', 'label' => 'Isi saldo', 'url' => route('public.wallet')],
-                ['icon' => 'volunteer_activism', 'tint' => 'teal', 'label' => 'Donasi saya', 'url' => route('public.donations')],
-                ['icon' => 'grid_view', 'tint' => 'amber', 'label' => 'Semua program', 'url' => route('public.program')],
-                ['icon' => 'mail', 'tint' => 'green', 'label' => 'Inbox', 'url' => route('public.inbox')],
-            ],
+            'actions' => [],
         ];
     }
 }

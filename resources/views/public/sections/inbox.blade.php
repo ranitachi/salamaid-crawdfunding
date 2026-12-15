@@ -1,89 +1,151 @@
-{{-- Inbox mengikuti desain Stitch Des 2026. Notifikasi dan inisiatif berasal dari database. --}}
+{{-- Inbox mengikuti desain Stitch Des 2026: notifikasi pengajuan, pencairan, implementasi, kabar program, dan transaksi. --}}
 @php
-    $kindMap = [
-        'payment_success' => ['icon' => 'check_circle', 'tone' => 'success', 'label' => 'Donasi berhasil'],
-        'payment_expired' => ['icon' => 'timer_off', 'tone' => 'danger', 'label' => 'Batas waktu habis'],
-        'distribution' => ['icon' => 'campaign', 'tone' => 'warning', 'label' => 'Penyaluran terbaru'],
-        'impact' => ['icon' => 'menu_book', 'tone' => 'info', 'label' => 'Dampak terlaksana'],
-    ];
+    $feedItems = $feedItems ?? collect();
+    $initialFilter = match ($tab ?? 'all') {
+        'donations' => 'transaksi',
+        'updates' => 'program',
+        'submissions' => 'pengajuan',
+        default => 'all',
+    };
+    $countAll = $feedItems->count();
+    $countProgram = $feedItems->where('category', 'program')->count();
+    $countTransaksi = $feedItems->where('category', 'transaksi')->count();
+    $countPengajuan = $feedItems->where('category', 'pengajuan')->count();
 @endphp
 
-<div class="phi">
-
-    <header class="ph-page-head">
-        <h1>Inbox</h1>
-        <p>Informasi donasi dan perkembangan kebaikan Anda.</p>
+<section class="phinbox">
+    <header class="phinbox__head">
+        <div class="phinbox__head-left">
+            <span class="phinbox__head-icon"><span class="material-symbols-outlined" aria-hidden="true">mail</span></span>
+            <h1>Inbox</h1>
+        </div>
+        @if ($unreadCount > 0)
+            <form method="POST" action="{{ route('public.inbox.read-all') }}">
+                @csrf
+                <button type="submit" class="phinbox__readall">
+                    <span class="material-symbols-outlined" aria-hidden="true">done_all</span>
+                    <span>Tandai dibaca</span>
+                </button>
+            </form>
+        @endif
     </header>
 
-    @if (session('status_message'))<p class="ph-note ph-note--success" role="status">{{ session('status_message') }}</p>@endif
-
-    <nav class="ph-segment" aria-label="Filter inbox">
-        @foreach (['all' => 'Semua', 'donations' => 'Transaksi', 'updates' => 'Kabar program'] as $value => $label)
-            <a class="{{ $tab === $value ? 'is-active' : '' }}"
-               href="{{ route('public.inbox', ['tab' => $value]) }}"
-               @if ($tab === $value) aria-current="page" @endif>
-                {{ $label }}@if ($value === 'all' && $unreadCount > 0)<b>{{ $unreadCount }}</b>@endif
-            </a>
-        @endforeach
-    </nav>
-
-    @if ($unreadCount > 0)
-        <form class="phi-readall" method="POST" action="{{ route('public.inbox.read-all') }}">
-            @csrf
-            <button type="submit"><span class="material-symbols-outlined" aria-hidden="true">done_all</span>Tandai semua dibaca</button>
-        </form>
+    @if (session('status_message'))
+        <p class="ph-note ph-note--success" role="status">{{ session('status_message') }}</p>
     @endif
 
-    <div class="phi-list">
-        @forelse ($notifications as $notification)
-            @php($data = is_array($notification->data) ? $notification->data : [])
-            @php($kind = $kindMap[$data['kind'] ?? ''] ?? ['icon' => 'notifications', 'tone' => 'info', 'label' => 'Pembaruan Salamaid'])
-            <article class="phi-card {{ $notification->read_at ? 'is-read' : 'is-unread' }}">
-                <div class="phi-card__head">
-                    <span class="phi-card__badge phi-card__badge--{{ $kind['tone'] }}">
-                        <span class="material-symbols-outlined" aria-hidden="true">{{ $kind['icon'] }}</span>{{ $kind['label'] }}
+    {{-- Banner Utama --}}
+    <div class="phinbox__hero">
+        <span class="phinbox__hero-icon"><span class="material-symbols-outlined" aria-hidden="true">mark_email_unread</span></span>
+        <div class="phinbox__hero-copy">
+            <span class="phinbox__hero-eyebrow">
+                <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
+                KABAR &amp; PEMBARUAN AMANAH
+            </span>
+            <h2>Ingin dapat kabar terbaru dari yang kamu bantu?</h2>
+            <p>Pantau perkembangan pengajuan, pencairan, implementasi penyaluran dana, serta transaksi kebaikan Anda secara transparan.</p>
+            <a class="phinbox__hero-btn" href="{{ route('public.account') }}">
+                <span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>
+                <span>Atur Notifikasi &amp; Profil</span>
+            </a>
+        </div>
+    </div>
+
+    {{-- Filter Pills --}}
+    <div class="phinbox__filters" role="tablist" aria-label="Filter inbox">
+        <button type="button" class="phinbox__pill {{ $initialFilter === 'all' ? 'is-active' : '' }}" onclick="phInboxFilter('all', this)">
+            <span>Semua</span>
+            <b>{{ $countAll }}</b>
+        </button>
+        <button type="button" class="phinbox__pill {{ $initialFilter === 'program' ? 'is-active' : '' }}" onclick="phInboxFilter('program', this)">
+            <span>Kabar Program</span>
+            <b>{{ $countProgram }}</b>
+        </button>
+        <button type="button" class="phinbox__pill {{ $initialFilter === 'transaksi' ? 'is-active' : '' }}" onclick="phInboxFilter('transaksi', this)">
+            <span>Transaksi</span>
+            <b>{{ $countTransaksi }}</b>
+        </button>
+        <button type="button" class="phinbox__pill {{ $initialFilter === 'pengajuan' ? 'is-active' : '' }}" onclick="phInboxFilter('pengajuan', this)">
+            <span>Pengajuan &amp; Pencairan</span>
+            <b>{{ $countPengajuan }}</b>
+        </button>
+    </div>
+
+    {{-- Daftar Notifikasi & Kabar Terkini --}}
+    <div class="phinbox__list" id="phinbox-list">
+        @forelse ($feedItems as $item)
+            @php($visible = $initialFilter === 'all' || $item['category'] === $initialFilter)
+            <article class="phinbox__card {{ ($item['unread'] ?? false) ? 'is-unread' : '' }}" data-category="{{ $item['category'] }}" @if (! $visible) style="display:none;" @endif>
+                <div class="phinbox__card-top">
+                    <span class="phinbox__badge phinbox__badge--{{ $item['tone'] }}">
+                        @if ($item['pulse'])<span class="phinbox__pulse"></span>@endif
+                        <span>{{ $item['badge'] }}</span>
                     </span>
-                    <small>{{ $notification->created_at?->diffForHumans() }}</small>
+                    <small>{{ $item['time'] }}</small>
                 </div>
-                <a class="phi-card__body" href="{{ route('public.inbox.show', $notification->id) }}">
-                    <strong>{{ $data['title'] ?? 'Pembaruan Salamaid' }}</strong>
-                    <p>{{ $data['message'] ?? $data['description'] ?? 'Ada pembaruan untuk Anda.' }}</p>
-                </a>
-                <div class="phi-card__foot">
-                    @if (($data['kind'] ?? '') === 'payment_success')
-                        <a href="{{ ! empty($data['donation_id']) ? route('public.receipt', $data['donation_id']) : route('public.donations') }}"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>Detail donasi</a>
-                    @elseif (($data['kind'] ?? '') === 'payment_expired')
-                        <a href="{{ ! empty($data['donation_id']) ? route('public.receipt', $data['donation_id']) : route('public.program') }}"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Ulangi donasi</a>
-                    @elseif (in_array($data['kind'] ?? '', ['distribution', 'impact'], true))
-                        <a href="{{ ! empty($data['campaign_slug']) ? route('public.campaigns.show', $data['campaign_slug']) : route('public.program') }}"><span class="material-symbols-outlined" aria-hidden="true">visibility</span>Baca laporan lengkap</a>
-                    @endif
-                    @if (! $notification->read_at)
-                        <form method="POST" action="{{ route('public.inbox.read', $notification->id) }}">
+
+                <h3>{{ $item['title'] }}</h3>
+                @if (filled($item['subtitle']))
+                    <p class="phinbox__sub">
+                        <span class="material-symbols-outlined" aria-hidden="true">volunteer_activism</span>
+                        <span>{{ $item['subtitle'] }}</span>
+                    </p>
+                @endif
+
+                @if (filled($item['image']))
+                    <div class="phinbox__media">
+                        <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" loading="lazy">
+                        <span class="phinbox__media-cap">
+                            <span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>
+                            <span>Dokumentasi Salamaid</span>
+                        </span>
+                    </div>
+                @endif
+
+                @if (filled($item['body']))
+                    <p class="phinbox__body">{{ $item['body'] }}</p>
+                @endif
+
+                <div class="phinbox__card-foot">
+                    <a class="phinbox__link" href="{{ $item['action_url'] }}">
+                        <span>{{ $item['action_label'] }}</span>
+                        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                    </a>
+                    @if (! empty($item['unread']) && ! empty($item['notification_id']))
+                        <form method="POST" action="{{ route('public.inbox.read', $item['notification_id']) }}">
                             @csrf
-                            <button type="submit">Tandai dibaca</button>
+                            <button type="submit" class="phinbox__mark-btn">Tandai dibaca</button>
                         </form>
                     @endif
                 </div>
             </article>
         @empty
-            <p class="ph-empty">Belum ada notifikasi. Status donasi dan kabar kampanye akan tampil di sini.</p>
+            <p class="ph-empty">Belum ada notifikasi. Aktivitas pengajuan, pencairan, implementasi, dan transaksi akan tampil di sini.</p>
         @endforelse
     </div>
 
-    {{ $notifications->links('public.pagination') }}
-
-    @if ($initiatives->isNotEmpty())
-        <section class="ph-section" aria-label="Inisiatif kebaikan terkini">
-            <div class="ph-section__head">
-                <div><h2>Inisiatif kebaikan terkini</h2><small>Kampanye yang sedang membutuhkan dukungan</small></div>
-                <span class="ph-counter">{{ $initiatives->count() }} kampanye</span>
+    {{-- Tautan Bantuan --}}
+    <div class="phinbox__cs">
+        <div class="phinbox__cs-left">
+            <span class="phinbox__cs-icon"><span class="material-symbols-outlined" aria-hidden="true">support_agent</span></span>
+            <div>
+                <b>Punya pertanyaan seputar program?</b>
+                <small>Layanan Mustahik &amp; Donatur siap sedia</small>
             </div>
-            <div class="ph-rail">
-                @foreach ($initiatives as $campaign)
-                    @include('public.sections.campaign-rail-card', ['campaign' => $campaign])
-                @endforeach
-            </div>
-        </section>
-    @endif
+        </div>
+        <a class="phinbox__cs-btn" href="{{ route('public.help') }}">
+            <span>Tanya CS</span>
+            <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+        </a>
+    </div>
+</section>
 
-</div>
+<script>
+function phInboxFilter(cat, btn) {
+    document.querySelectorAll('.phinbox__pill').forEach(function (b) { b.classList.remove('is-active'); });
+    btn.classList.add('is-active');
+    document.querySelectorAll('#phinbox-list .phinbox__card').forEach(function (card) {
+        card.style.display = (cat === 'all' || card.dataset.category === cat) ? 'flex' : 'none';
+    });
+}
+</script>

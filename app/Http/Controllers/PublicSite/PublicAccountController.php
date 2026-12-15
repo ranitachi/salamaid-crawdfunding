@@ -157,21 +157,216 @@ class PublicAccountController extends Controller
 
     public function inbox(Request $request): View
     {
-        $tab = $request->string('tab')->toString();
-        abort_unless(in_array($tab, ['', 'all', 'donations', 'updates'], true), 404);
-        $notifications = $request->user()->notifications()->latest();
+        $tab = $request->string('tab')->toString() ?: 'all';
+        abort_unless(in_array($tab, ['all', 'donations', 'updates', 'submissions'], true), 404);
+
+        $user = $request->user();
+        $userId = $user->getKey();
+        $notificationsQuery = $user->notifications()->latest();
         if ($tab === 'donations') {
-            $notifications->whereIn('data->kind', ['payment_success', 'payment_expired']);
+            $notificationsQuery->whereIn('data->kind', ['payment_success', 'payment_expired']);
         } elseif ($tab === 'updates') {
-            $notifications->whereIn('data->kind', ['distribution', 'impact']);
+            $notificationsQuery->whereIn('data->kind', ['distribution', 'impact']);
         }
 
+        $notifications = $notificationsQuery->paginate(20)->withQueryString();
+        $feedItems = $this->buildInboxFeed($user, $notifications->getCollection());
+
         return view('public.inbox', [
-            'notifications' => $notifications->paginate(20)->withQueryString(),
-            'unreadCount' => $request->user()->unreadNotifications()->count(),
+            'notifications' => $notifications,
+            'feedItems' => $feedItems,
+            'unreadCount' => $user->unreadNotifications()->count(),
             'initiatives' => $this->campaigns->urgent(2),
-            'tab' => $tab ?: 'all',
+            'tab' => $tab,
         ]);
+    }
+
+    /** @return \Illuminate\Support\Collection<int, array<string, mixed>> */
+    private function buildInboxFeed(\App\Models\User $user, \Illuminate\Support\Collection $notifications): \Illuminate\Support\Collection
+    {
+        $items = collect();
+
+        foreach ($notifications as $notification) {
+            $data = is_array($notification->data) ? $notification->data : [];
+            $kind = (string) ($data['kind'] ?? '');
+            $category = match (true) {
+                in_array($kind, ['payment_success', 'payment_expired'], true) => 'transaksi',
+                in_array($kind, ['distribution', 'impact'], true) => 'program',
+                default => 'pengajuan',
+            };
+            $items->push([
+                'id' => 'notif-'.$notification->id,
+                'category' => $category,
+                'badge' => match ($kind) {
+                    'payment_success' => 'Donasi Berhasil',
+                    'payment_expired' => 'Batas Waktu Habis',
+                    'distribution' => 'Kabar Penyaluran',
+                    'impact' => 'Implementasi Program',
+                    default => 'Notifikasi Sistem',
+                },
+                'tone' => match ($kind) {
+                    'payment_success', 'impact' => 'green',
+                    'payment_expired' => 'red',
+                    'distribution' => 'amber',
+                    default => 'red',
+                },
+                'pulse' => $notification->read_at === null,
+                'unread' => $notification->read_at === null,
+                'notification_id' => $notification->id,
+                'time' => $notification->created_at?->diffForHumans() ?? 'Baru saja',
+                'timestamp' => $notification->created_at?->timestamp ?? 0,
+                'title' => (string) ($data['title'] ?? 'Pembaruan Salamaid'),
+                'subtitle' => (string) ($data['campaign_title'] ?? ''),
+                'body' => (string) ($data['message'] ?? $data['description'] ?? ''),
+                'image' => $data['media_url'] ?? null,
+                'action_label' => 'Lihat Detail',
+                'action_url' => route('public.inbox.show', $notification->id),
+            ]);
+        }
+
+        if ($user->isOrganizationAdmin()) {
+            $orgIds = $user->managedOrganizationIds();
+            $orgCampaigns = \Modules\Catalog\Entities\Campaign::query()
+                ->whereIn('organization_id', $orgIds)
+                ->latest('updated_at')
+                ->limit(4)
+                ->get();
+
+            foreach ($orgCampaigns as $c) {
+                $items->push([
+                    'id' => 'org-camp-'.$c->id,
+                    'category' => 'pengajuan',
+                    'badge' => match ($c->status) {
+                        'under_review' => 'Pengajuan Moderasi',
+                        'published' => 'Galang Dana Diterima',
+                        'rejected' => 'Perlu Perbaikan',
+                        default => 'Draft Galang Dana',
+                    },
+                    'tone' => match ($c->status) {
+                        'published' => 'green',
+                        'under_review' => 'amber',
+                        'rejected' => 'red',
+                        default => 'neutral',
+                    },
+                    'pulse' => $c->status === 'under_review',
+                    'unread' => false,
+                    'time' => $c->updated_at?->diffForHumans() ?? '',
+                    'timestamp' => $c->updated_at?->timestamp ?? 0,
+                    'title' => $c->title,
+                    'subtitle' => 'Target Rp '.number_format((int) $c->target_amount, 0, ',', '.'),
+                    'body' => match ($c->status) {
+                        'under_review' => 'Pengajuan galang dana sedang ditinjau oleh admin kurator Salamaid.',
+                        'published' => 'Alhamdulillah, pengajuan galang dana telah disetujui dan terbit ke publik.',
+                        'rejected' => 'Pengajuan memerlukan perbaikan: '.($c->rejection_reason ?: 'Periksa catatan admin.'),
+                        default => 'Draf galang dana tersimpan dan siap dilanjutkan ke tahap pratinjau.',
+                    },
+                    'image' => $c->cover_url,
+                    'action_label' => $c->status === 'published' ? 'Lihat Halaman Publik' : 'Pantau Pengajuan',
+                    'action_url' => $c->status === 'published'
+                        ? route('public.campaigns.show', $c->slug)
+                        : route('public.org.campaigns.moderation', $c),
+                ]);
+            }
+
+            $orgPayouts = \Modules\Operations\Entities\Payout::query()
+                ->whereIn('organization_id', $orgIds)
+                ->latest('updated_at')
+                ->limit(3)
+                ->get();
+
+            foreach ($orgPayouts as $p) {
+                $items->push([
+                    'id' => 'org-payout-'.$p->id,
+                    'category' => 'pengajuan',
+                    'badge' => 'Pencairan · '.ucfirst($p->status),
+                    'tone' => $p->status === 'paid' ? 'green' : ($p->status === 'rejected' ? 'red' : 'amber'),
+                    'pulse' => $p->status === 'requested',
+                    'unread' => false,
+                    'time' => $p->updated_at?->diffForHumans() ?? '',
+                    'timestamp' => $p->updated_at?->timestamp ?? 0,
+                    'title' => 'Pencairan Dana Rp '.number_format((int) $p->amount, 0, ',', '.'),
+                    'subtitle' => $p->note ?: 'Pengajuan pencairan kas organisasi',
+                    'body' => match ($p->status) {
+                        'paid' => 'Dana pencairan telah ditransfer ke rekening resmi lembaga.',
+                        'approved' => 'Pengajuan pencairan disetujui dan sedang diproses transfer.',
+                        'rejected' => 'Pengajuan pencairan ditolak. Silakan periksa detail di menu Pencairan.',
+                        default => 'Pengajuan pencairan sedang menunggu persetujuan tim keuangan Salamaid.',
+                    },
+                    'image' => null,
+                    'action_label' => 'Lihat Pencairan',
+                    'action_url' => route('public.org.payouts'),
+                ]);
+            }
+        }
+
+        // Kabar implementasi / penyaluran program terbaru
+        $donatedCampaignIds = Donation::query()
+            ->where('user_id', $user->getKey())
+            ->where('status', 'paid')
+            ->distinct()
+            ->pluck('campaign_id')
+            ->filter();
+
+        $updates = \Modules\Transparency\Entities\CampaignUpdate::query()
+            ->public()
+            ->when($donatedCampaignIds->isNotEmpty(), fn ($q) => $q->whereIn('campaign_id', $donatedCampaignIds))
+            ->with('campaign:id,title,slug')
+            ->latest('published_at')
+            ->limit(4)
+            ->get();
+
+        foreach ($updates as $u) {
+            if (! $u->campaign) {
+                continue;
+            }
+            $items->push([
+                'id' => 'upd-'.$u->id,
+                'category' => 'program',
+                'badge' => $u->isFundReport() ? 'Implementasi & Penyaluran' : 'Kabar Terbaru',
+                'tone' => $u->isFundReport() ? 'green' : 'red',
+                'pulse' => true,
+                'unread' => false,
+                'time' => ($u->published_at ?? $u->created_at)?->diffForHumans() ?? '',
+                'timestamp' => ($u->published_at ?? $u->created_at)?->timestamp ?? 0,
+                'title' => $u->title,
+                'subtitle' => $u->campaign->title,
+                'body' => str((string) $u->content)->squish()->limit(160)->toString(),
+                'image' => $u->media_url,
+                'action_label' => 'Baca Laporan Lengkap',
+                'action_url' => route('public.campaigns.show', $u->campaign->slug),
+            ]);
+        }
+
+        // Transaksi donasi terbaru pengguna
+        $recentDonations = Donation::query()
+            ->where('user_id', $user->getKey())
+            ->with('campaign:id,title,slug')
+            ->latest()
+            ->limit(3)
+            ->get();
+
+        foreach ($recentDonations as $d) {
+            $items->push([
+                'id' => 'don-'.$d->id,
+                'category' => 'transaksi',
+                'badge' => $d->status === 'paid' ? 'Donasi Berhasil' : ($d->status === 'pending' ? 'Menunggu Pembayaran' : 'Status Donasi'),
+                'tone' => $d->status === 'paid' ? 'green' : ($d->status === 'pending' ? 'amber' : 'red'),
+                'pulse' => $d->status === 'paid',
+                'unread' => false,
+                'time' => $d->created_at?->diffForHumans() ?? '',
+                'timestamp' => $d->created_at?->timestamp ?? 0,
+                'title' => 'Rp '.number_format((int) $d->gross_amount, 0, ',', '.').' — '.($d->campaign?->title ?? 'Program Salamaid'),
+                'subtitle' => $d->receipt_number ? 'No. Referensi: '.$d->receipt_number : 'Transaksi Donasi',
+                'body' => $d->status === 'paid'
+                    ? 'Donasi Anda telah terverifikasi amanah dan masuk ke kas penyaluran resmi.'
+                    : 'Selesaikan pembayaran agar dukungan Anda segera tersalurkan.',
+                'image' => null,
+                'action_label' => $d->status === 'paid' ? 'Lihat Kwitansi' : 'Bayar Sekarang',
+                'action_url' => route('public.receipt', $d),
+            ]);
+        }
+
+        return $items->sortByDesc('timestamp')->values();
     }
 
     public function showNotification(Request $request, string $notification): View

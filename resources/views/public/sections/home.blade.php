@@ -67,33 +67,34 @@
                 @endif
             </div>
             <p class="ph-wallet__caption">{{ $wallet['caption'] }}</p>
-            <div class="ph-actions">
-                @foreach ($wallet['actions'] as $action)
-                    <a class="ph-action" href="{{ $action['url'] }}">
-                        <span class="ph-action__icon {{ $action['tint'] ? 'ph-action__icon--'.$action['tint'] : '' }} material-symbols-outlined" aria-hidden="true">{{ $action['icon'] }}</span>
-                        <small>{{ $action['label'] }}</small>
-                    </a>
-                @endforeach
-            </div>
+            @if (! empty($wallet['actions']))
+                <div class="ph-actions">
+                    @foreach ($wallet['actions'] as $action)
+                        <a class="ph-action" href="{{ $action['url'] }}">
+                            <span class="ph-action__icon {{ $action['tint'] ? 'ph-action__icon--'.$action['tint'] : '' }} material-symbols-outlined" aria-hidden="true">{{ $action['icon'] }}</span>
+                            <small>{{ $action['label'] }}</small>
+                        </a>
+                    @endforeach
+                </div>
+            @else
+                <div class="ph-actions" aria-label="Fitur unggulan">
+                    @foreach (config('home_features') as $feature)
+                        <a class="ph-action" href="{{ route('public.feature', $feature['slug']) }}">
+                            <span class="ph-action__icon ph-action__icon--{{ $feature['tint'] }} material-symbols-outlined" aria-hidden="true">{{ $feature['icon'] }}</span>
+                            <small>{{ $feature['label'] }}</small>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
         </section>
     @else
-        <section class="ph-actions" aria-label="Akses cepat">
-            <a class="ph-action" href="{{ route('public.program') }}">
-                <span class="ph-action__icon material-symbols-outlined" aria-hidden="true">grid_view</span>
-                <small>Semua<br>Program</small>
-            </a>
-            <a class="ph-action" href="{{ route('public.organizations.index') }}">
-                <span class="ph-action__icon ph-action__icon--teal material-symbols-outlined" aria-hidden="true">domain</span>
-                <small>Lembaga<br>Terverifikasi</small>
-            </a>
-            <a class="ph-action" href="{{ route('public.partner.register') }}">
-                <span class="ph-action__icon ph-action__icon--amber material-symbols-outlined" aria-hidden="true">volunteer_activism</span>
-                <small>Galang<br>Dana</small>
-            </a>
-            <a class="ph-action" href="{{ route('public.help') }}">
-                <span class="ph-action__icon ph-action__icon--green material-symbols-outlined" aria-hidden="true">support_agent</span>
-                <small>Pusat<br>Bantuan</small>
-            </a>
+        <section class="ph-actions" aria-label="Fitur unggulan">
+            @foreach (config('home_features') as $feature)
+                <a class="ph-action" href="{{ route('public.feature', $feature['slug']) }}">
+                    <span class="ph-action__icon ph-action__icon--{{ $feature['tint'] }} material-symbols-outlined" aria-hidden="true">{{ $feature['icon'] }}</span>
+                    <small>{{ $feature['label'] }}</small>
+                </a>
+            @endforeach
         </section>
     @endif
 
