@@ -118,7 +118,13 @@ class AppSettingsService
         }
 
         $user = auth()->user();
-        if ($user && method_exists($user, 'isOrganizationAdmin') && $user->isOrganizationAdmin()) {
+        if (
+            $user
+            && method_exists($user, 'isOrganizationAdmin')
+            && $user->isOrganizationAdmin()
+            && Schema::hasTable('organizations')
+            && Schema::hasColumn('organizations', 'favicon_url')
+        ) {
             $orgFavicon = \Modules\Core\Entities\Organization::query()
                 ->whereIn('id', $user->managedOrganizationIds())
                 ->whereNotNull('favicon_url')
