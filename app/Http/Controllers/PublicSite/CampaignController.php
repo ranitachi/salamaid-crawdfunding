@@ -46,9 +46,18 @@ class CampaignController
     {
         $campaign = $this->campaigns->findPublished($slug);
         abort_if($campaign === null, 404);
+        $recentDonations = \Modules\Donation\Entities\Donation::query()
+            ->where('campaign_id', $campaign->id)
+            ->where('status', 'paid')
+            ->with('user:id,name')
+            ->latest('paid_at')
+            ->limit(10)
+            ->get(['id', 'user_id', 'anonymous', 'gross_amount', 'message', 'paid_at', 'created_at']);
+
         return view('public.campaigns.show', [
             'campaign' => $campaign,
             'allocation' => $this->campaigns->allocationSummary($campaign),
+            'recentDonations' => $recentDonations,
             'description' => str($campaign->description)->squish()->limit(160),
             'ogImage' => $campaign->cover_url,
         ]);

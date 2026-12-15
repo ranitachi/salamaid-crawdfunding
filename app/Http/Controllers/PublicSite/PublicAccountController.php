@@ -82,8 +82,35 @@ class PublicAccountController extends Controller
 
     public function donations(Request $request): View
     {
-        $donations = Donation::query()->where('user_id', $request->user()->getKey())->with(['campaign:id,title,slug', 'payment:id,donation_id,provider,order_id,status,paid_at'])->latest()->paginate(12)->withQueryString();
-        return view('public.donations', compact('donations'));
+        $userId = $request->user()->getKey();
+        $donations = Donation::query()
+            ->where('user_id', $userId)
+            ->with([
+                'campaign:id,title,slug,cover_url,status',
+                'payment:id,donation_id,provider,order_id,status,paid_at',
+            ])
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
+
+        $paidQuery = Donation::query()->where('user_id', $userId)->where('status', 'paid');
+        $paidCampaignIds = (clone $paidQuery)->distinct()->pluck('campaign_id')->filter();
+        $completedPrograms = \Modules\Catalog\Entities\Campaign::query()
+            ->whereIn('id', $paidCampaignIds)
+            ->where('status', 'closed')
+            ->count();
+
+        $summary = [
+            'total_paid' => (int) (clone $paidQuery)->sum('gross_amount'),
+            'program_count' => $paidCampaignIds->count(),
+            'completed_programs' => $completedPrograms,
+            'ongoing_programs' => max(0, $paidCampaignIds->count() - $completedPrograms),
+            'paid_count' => (clone $paidQuery)->count(),
+            'pending_count' => Donation::query()->where('user_id', $userId)->where('status', 'pending')->count(),
+            'other_count' => Donation::query()->where('user_id', $userId)->whereNotIn('status', ['paid', 'pending'])->count(),
+        ];
+
+        return view('public.donations', compact('donations', 'summary'));
     }
 
     public function receipt(Request $request, Donation $donation): View
