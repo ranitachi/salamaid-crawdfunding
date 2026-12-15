@@ -159,14 +159,17 @@ class PublicLoginTest extends TestCase
         $response->assertSee('Pencairan');
         $response->assertDontSee('Saku Kebaikan');
 
-        // Admin lembaga sudah mitra: tombol tengah membuka penyusun kampanye.
+        // Admin lembaga sudah mitra: tombol tengah membuka penyusun kampanye mobile.
         $response->assertSee('ps-tabbar__fab', false);
-        $response->assertSee(route('admin.campaigns.create'), false);
+        $response->assertSee(route('public.org.campaigns.create'), false);
         $response->assertDontSee(route('public.partner.register'), false);
 
         // Tab Pencairan mengurus kas lembaga, bukan Saku Kebaikan pribadi.
-        $response->assertSee(route('admin.payouts.index'), false);
+        $response->assertSee(route('public.org.payouts'), false);
         $response->assertDontSee(route('public.wallet'), false);
+
+        $this->get(route('public.org.campaigns.create'))->assertOk()->assertSee('Galang Dana Baru');
+        $this->get(route('public.org.payouts'))->assertOk()->assertSee('Pencairan Dana');
     }
 
     public function test_only_an_organization_gets_the_centre_button(): void

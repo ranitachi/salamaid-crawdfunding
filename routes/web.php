@@ -8,6 +8,7 @@ use App\Http\Controllers\PublicSite\PublicWalletController;
 use App\Http\Controllers\PublicSite\PublicAuthController;
 use App\Http\Controllers\PublicSite\PublicSeoController;
 use App\Http\Controllers\PublicSite\OrganizationController;
+use App\Http\Controllers\PublicSite\OrganizationWorkspaceController;
 use App\Http\Controllers\PublicSite\PartnerController;
 
 /*
@@ -83,6 +84,10 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/account/donations/{donation}/receipt', [PublicAccountController::class, 'receipt'])->name('public.receipt');
     Route::get('/account/donations/{donation}/receipt/download', [PublicAccountController::class, 'downloadReceipt'])->name('public.receipt.download');
     Route::post('/account/donations/{donation}/regenerate-payment', [PublicAccountController::class, 'regeneratePayment'])->name('public.receipt.regenerate-payment');
+    Route::get('/lembaga/galang-baru', [OrganizationWorkspaceController::class, 'createCampaign'])->name('public.org.campaigns.create');
+    Route::post('/lembaga/galang-baru', [OrganizationWorkspaceController::class, 'storeCampaign'])->name('public.org.campaigns.store');
+    Route::get('/lembaga/pencairan', [OrganizationWorkspaceController::class, 'payouts'])->name('public.org.payouts');
+    Route::post('/lembaga/pencairan', [OrganizationWorkspaceController::class, 'storePayout'])->name('public.org.payouts.store');
 });
 
 Route::get('/{slug}', [OrganizationController::class, 'show'])

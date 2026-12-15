@@ -76,7 +76,7 @@ class PublicViewerService
         return [
             ['label' => 'Beranda', 'icon' => 'home', 'route' => 'public.home'],
             ['label' => 'Program', 'icon' => 'grid_view', 'route' => 'public.program'],
-            ['label' => 'Pencairan', 'icon' => 'receipt_long', 'route' => 'admin.payouts.index'],
+            ['label' => 'Pencairan', 'icon' => 'receipt_long', 'route' => 'public.org.payouts'],
             ['label' => 'Profil', 'icon' => 'domain', 'route' => 'public.account'],
         ];
     }
@@ -91,7 +91,7 @@ class PublicViewerService
      */
     private function organizationFab(): array
     {
-        return ['label' => 'Galang baru', 'url' => route('admin.campaigns.create')];
+        return ['label' => 'Galang baru', 'url' => route('public.org.campaigns.create')];
     }
 
 
@@ -113,11 +113,11 @@ class PublicViewerService
             'amount' => $this->balance->availableAmount((string) $organization->getKey()),
             'caption' => 'Saldo siap diajukan untuk pencairan',
             'infoAction' => ['icon' => 'info', 'label' => 'Cara kerja pencairan', 'url' => route('public.help')],
-            'primaryAction' => ['icon' => 'add', 'label' => 'Ajukan pencairan', 'url' => route('admin.payouts.index')],
-            'historyAction' => ['icon' => 'history', 'label' => 'Riwayat pencairan', 'url' => route('admin.payouts.index')],
+            'primaryAction' => ['icon' => 'add', 'label' => 'Ajukan pencairan', 'url' => route('public.org.payouts')],
+            'historyAction' => ['icon' => 'history', 'label' => 'Riwayat pencairan', 'url' => route('public.org.payouts')],
             'actions' => [
-                ['icon' => 'add_circle', 'tint' => '', 'label' => 'Galang baru', 'url' => route('admin.campaigns.create')],
-                ['icon' => 'calculate', 'tint' => 'teal', 'label' => 'Penyaluran dana', 'url' => route('admin.payouts.index')],
+                ['icon' => 'add_circle', 'tint' => '', 'label' => 'Galang baru', 'url' => route('public.org.campaigns.create')],
+                ['icon' => 'calculate', 'tint' => 'teal', 'label' => 'Penyaluran dana', 'url' => route('public.org.payouts')],
                 ['icon' => 'campaign', 'tint' => 'amber', 'label' => 'Kabar terbaru', 'url' => route('admin.campaigns.index')],
                 ['icon' => 'receipt_long', 'tint' => 'green', 'label' => 'Laporan SPJ', 'url' => route('admin.campaigns.index')],
             ],
