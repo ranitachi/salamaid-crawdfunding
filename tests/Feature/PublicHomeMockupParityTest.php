@@ -133,4 +133,58 @@ class PublicHomeMockupParityTest extends TestCase
         ]);
         $this->actingAs($support)->get('/admin/promo-banners')->assertForbidden();
     }
+
+    public function test_banner_supports_image_upload_replacement_and_rejects_unsafe_inputs(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $admin = User::create([
+            'name' => 'Admin Upload', 'email' => 'upload-banner@salamaid.test', 'password' => 'rahasia-lokal-12345',
+            'role' => 'admin', 'is_active' => true, 'email_verified_at' => now(),
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.promo-banners.store'), [
+            'title' => 'Banner Unggah',
+            'eyebrow' => 'Sorotan',
+            'cta_label' => 'Lihat',
+            'cta_url' => '/program',
+            'audience' => 'all',
+            'is_active' => '1',
+            'image' => \Illuminate\Http\UploadedFile::fake()->image('banner-awal.png', 1200, 600),
+        ])->assertRedirect(route('admin.promo-banners.index'));
+
+        $banner = PromoBanner::where('title', 'Banner Unggah')->firstOrFail();
+        $this->assertNotNull($banner->image_url);
+        $this->assertStringStartsWith('/storage/promo-banners/', $banner->image_url);
+
+        $firstDiskPath = ltrim(str_replace('/storage/', '', $banner->image_url), '/');
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($firstDiskPath);
+
+        // Ganti gambar: file lama harus dihapus dan file baru tersimpan
+        $this->actingAs($admin)->patch(route('admin.promo-banners.update', $banner), [
+            'title' => 'Banner Unggah Baru',
+            'audience' => 'donor',
+            'is_active' => '1',
+            'image' => \Illuminate\Http\UploadedFile::fake()->image('banner-baru.jpg', 1200, 600),
+        ])->assertRedirect(route('admin.promo-banners.index'));
+
+        $banner->refresh();
+        $secondDiskPath = ltrim(str_replace('/storage/', '', (string) $banner->image_url), '/');
+        $this->assertNotSame($firstDiskPath, $secondDiskPath);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertMissing($firstDiskPath);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($secondDiskPath);
+
+        // Tolak file berbahaya (.php) dan skema javascript: pada cta_url
+        $this->actingAs($admin)->post(route('admin.promo-banners.store'), [
+            'title' => 'Banner Berbahaya',
+            'audience' => 'all',
+            'cta_url' => 'javascript:alert(1)',
+            'image' => \Illuminate\Http\UploadedFile::fake()->create('shell.php', 10, 'application/x-php'),
+        ])->assertSessionHasErrors(['cta_url', 'image']);
+
+        // Hapus banner: file pada disk ikut dibersihkan
+        $this->actingAs($admin)->delete(route('admin.promo-banners.destroy', $banner))
+            ->assertRedirect(route('admin.promo-banners.index'));
+        \Illuminate\Support\Facades\Storage::disk('public')->assertMissing($secondDiskPath);
+    }
 }

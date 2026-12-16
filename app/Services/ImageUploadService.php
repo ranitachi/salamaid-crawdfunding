@@ -32,6 +32,15 @@ class ImageUploadService
         return '/storage/'.$path;
     }
 
+    public function storePromoBanner(UploadedFile $file, ?string $previousUrl = null): string
+    {
+        $path = 'promo-banners/'.Str::uuid().'.jpg';
+        Storage::disk('public')->put($path, $this->optimizedJpeg($file, 1600, 900));
+        $this->deleteOwnedFile($previousUrl);
+
+        return '/storage/'.$path;
+    }
+
     public function deleteOwnedFile(?string $url): void
     {
         if (! $url) {
