@@ -144,7 +144,7 @@
 
             {{-- Tab: Cerita --}}
             <div class="phd2__tab-pane" id="panel-cerita" role="tabpanel" aria-labelledby="tab-cerita" data-ph-panel>
-                <div class="phd-prose">{!! nl2br(e($campaign->description)) !!}</div>
+                <div class="phd-prose">{{ \App\Support\CampaignDescriptionRenderer::toHtml($campaign->description) }}</div>
                 @if ($storyUpdate?->media_url)
                     <figure class="phd-figure" style="margin-top:12px;">
                         <img src="{{ $storyUpdate->media_url }}" alt="{{ $storyUpdate->title ?: $campaign->title }}" loading="lazy">

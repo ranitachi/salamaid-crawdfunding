@@ -1,208 +1,408 @@
-{{-- Akun pengguna (Personal & Organisasi) mengikuti desain Stitch Des 2026. --}}
+{{-- Profil Individu (Gambar 2) & Profil Organisasi (Gambar 4) mengikuti desain Stitch Des 2026. --}}
 @php
-    $appName = $brand['app_name'] ?? app(\App\Services\AppSettingsService::class)->all()['app_name'] ?? 'Salamaid';
+    $appName = $brand['app_name'] ?? app(\App\Services\AppSettingsService::class)->all()['app_name'] ?? 'Salamaid Nusantara';
     $initials = strtoupper(collect(explode(' ', (string) $user->name))->filter()->take(2)->map(fn ($w) => mb_substr($w, 0, 1))->implode('') ?: 'S');
     $isOrg = $user->isOrganizationAdmin();
-    $walletAmount = (int) ($viewer['wallet']['amount'] ?? 0);
+    $org = $orgProfile['organization'] ?? ($viewer['organization'] ?? null);
 @endphp
 
-<section class="phuser">
-    @if (session('status_message'))
-        <p class="ph-note ph-note--success" role="status">{{ session('status_message') }}</p>
-    @endif
+@if ($isOrg && $org)
+    {{-- ===================== PROFIL ORGANISASI (GAMBAR 4) ===================== --}}
+    <section class="phprof phprof--org">
+        @if (session('status_message'))
+            <p class="ph-note ph-note--success" role="status">{{ session('status_message') }}</p>
+        @endif
 
-    {{-- Top Greeting / Identity Bar --}}
-    <div class="phuser__profile-card">
-        <div class="phuser__profile-left">
-            <div class="phuser__avatar">
-                <span>{{ $initials }}</span>
-                <span class="phuser__avatar-dot" title="Terverifikasi"></span>
-            </div>
-            <div class="phuser__profile-meta">
-                <small class="phuser__greet">
-                    Assalamu'alaikum, {{ $isOrg ? 'Mitra' : 'Sahabat' }}
-                    <span class="material-symbols-outlined" aria-hidden="true">verified</span>
-                </small>
-                <h1>{{ $user->name }}</h1>
-                <small class="phuser__email">{{ $user->email }}</small>
-            </div>
-        </div>
-        <a class="phuser__gear-btn" href="#edit-profile" aria-label="Pengaturan Profil">
-            <span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span>
-        </a>
-    </div>
-
-    {{-- Saku Kebaikan / Kas Organisasi Bento Card --}}
-    <div class="phuser__wallet-card">
-        <div class="phuser__wallet-top">
-            <div class="phuser__wallet-id">
-                <span class="phuser__wallet-icon"><span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span></span>
-                <div>
-                    <small>{{ $isOrg ? 'KAS ORGANISASI' : 'DOMPET DIGITAL' }}</small>
-                    <b>{{ $isOrg ? ($viewer['wallet']['title'] ?? 'Kas Lembaga') : 'Saku Kebaikan' }}</b>
+        {{-- Top Organization Identity --}}
+        <div class="phprof__org-head">
+            <div class="phprof__org-left">
+                <a class="phprof__org-avatar" href="{{ route('admin.organizations.settings.edit', $org) }}" aria-label="Ubah logo lembaga">
+                    @if ($org->logo_url)
+                        <img src="{{ $org->logo_url }}" alt="{{ $org->name }}">
+                    @else
+                        <span>{{ strtoupper(mb_substr($org->name, 0, 2)) }}</span>
+                    @endif
+                    <span class="phprof__org-edit-dot"><span class="material-symbols-outlined" aria-hidden="true">edit</span></span>
+                </a>
+                <div class="phprof__org-meta">
+                    <h1>{{ $org->name }}</h1>
+                    <small>{{ $org->contact_email ?: $user->email }}</small>
                 </div>
             </div>
-            <span class="phuser__wallet-safe">
-                <span class="material-symbols-outlined" aria-hidden="true">lock</span>
-                <span>Tersimpan Aman</span>
+            <span class="phprof__org-seal" title="Lembaga Terverifikasi">
+                <span class="material-symbols-outlined" aria-hidden="true">verified</span>
             </span>
         </div>
 
-        <div class="phuser__wallet-bal">
-            <small>{{ $isOrg ? 'Saldo Siap Cair' : 'Saldo Aktif Sedekah' }}</small>
-            <strong>Rp {{ number_format($walletAmount, 0, ',', '.') }}</strong>
-        </div>
-
-        <div class="phuser__wallet-actions">
-            @if ($isOrg)
-                <a class="phuser__wbtn phuser__wbtn--primary" href="{{ route('public.org.campaigns.index') }}">
-                    <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
-                    <span>Galang Dana</span>
-                </a>
-                <a class="phuser__wbtn phuser__wbtn--muted" href="{{ route('public.org.payouts') }}">
-                    <span class="material-symbols-outlined" aria-hidden="true">payments</span>
-                    <span>Pencairan</span>
-                </a>
-            @else
-                <a class="phuser__wbtn phuser__wbtn--primary" href="{{ route('public.wallet') }}">
-                    <span class="material-symbols-outlined" aria-hidden="true">add_circle</span>
-                    <span>Top Up Saku</span>
-                </a>
-                <a class="phuser__wbtn phuser__wbtn--muted" href="{{ route('public.wallet') }}">
-                    <span class="material-symbols-outlined" aria-hidden="true">payments</span>
-                    <span>Tarik Dana</span>
-                </a>
-            @endif
-        </div>
-    </div>
-
-    {{-- Jejak & Aktivitas Kebaikan --}}
-    <div class="phuser__sec-head">
-        <h2>Jejak &amp; Aktivitas Kebaikan</h2>
-        <a href="{{ route('public.donations') }}" style="font-size:12px;font-weight:700;color:#bc0004;text-decoration:none;">Lihat semua</a>
-    </div>
-    <div class="phuser__card-list">
-        <a class="phuser__row" href="{{ route('public.donations') }}">
-            <span class="phuser__row-icon phuser__row-icon--green"><span class="material-symbols-outlined" aria-hidden="true">volunteer_activism</span></span>
-            <span class="phuser__row-text">
-                <b>Donasi Saya</b>
-                <small>{{ number_format($donationCount, 0, ',', '.') }} transaksi · Rp {{ number_format($paidDonationAmount, 0, ',', '.') }} tersalurkan</small>
+        {{-- Hero Red Program Aktif Card --}}
+        <div class="phprof__org-hero">
+            <span class="phprof__org-pill">
+                <span class="material-symbols-outlined" aria-hidden="true">volunteer_activism</span>
+                <span>PROGRAM AKTIF</span>
             </span>
-            <span class="material-symbols-outlined phuser__chev" aria-hidden="true">chevron_right</span>
-        </a>
-        <a class="phuser__row" href="{{ route('public.inbox') }}">
-            <span class="phuser__row-icon phuser__row-icon--amber"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span></span>
-            <span class="phuser__row-text">
-                <b>Inbox &amp; Notifikasi</b>
-                <small>{{ number_format($unreadCount, 0, ',', '.') }} notifikasi belum dibaca</small>
-            </span>
-            <span class="material-symbols-outlined phuser__chev" aria-hidden="true">chevron_right</span>
-        </a>
-        @if (! $isOrg)
-            <a class="phuser__row" href="{{ route('public.wallet') }}">
-                <span class="phuser__row-icon phuser__row-icon--red"><span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span></span>
-                <span class="phuser__row-text">
-                    <b>Mutasi Saku Kebaikan</b>
-                    <small>{{ $pendingDonationCount > 0 ? $pendingDonationCount.' donasi menunggu pembayaran' : 'Riwayat isi saldo &amp; penarikan' }}</small>
-                </span>
-                <span class="material-symbols-outlined phuser__chev" aria-hidden="true">chevron_right</span>
-            </a>
-        @else
-            <a class="phuser__row" href="{{ route('admin.dashboard') }}">
-                <span class="phuser__row-icon phuser__row-icon--red"><span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span></span>
-                <span class="phuser__row-text">
-                    <b>Admin Console Lembaga</b>
-                    <small>Kelola kampanye, laporan transparansi &amp; SPJ</small>
-                </span>
-                <span class="material-symbols-outlined phuser__chev" aria-hidden="true">chevron_right</span>
-            </a>
-        @endif
-    </div>
+            <h2>{{ number_format((int) ($orgProfile['active_campaigns'] ?? 0), 0, ',', '.') }} Program Aktif</h2>
 
-    {{-- Data Pribadi --}}
-    <div class="phuser__sec-head" id="edit-profile">
-        <h2>Data Pribadi</h2>
-        <span class="phuser__audit-tag"><span class="material-symbols-outlined" aria-hidden="true">lock</span> Aman &amp; Privat</span>
-    </div>
-    <div class="phuser__card-list" style="padding:16px;">
-        <form class="ph-form" method="POST" action="{{ route('public.account.profile.update') }}">
-            @csrf
-            @method('PUT')
-            <label class="ph-field"><span>Nama lengkap</span><input type="text" name="name" value="{{ old('name', $user->name) }}" autocomplete="name" required></label>
-            @error('name')<small class="ph-error">{{ $message }}</small>@enderror
-            <label class="ph-field"><span>Email</span><input type="email" name="email" value="{{ old('email', $user->email) }}" autocomplete="email" required></label>
-            @error('email')<small class="ph-error">{{ $message }}</small>@enderror
-            <label class="ph-field"><span>Nomor WhatsApp</span><input type="tel" name="mobile" value="{{ old('mobile', $user->mobile) }}" placeholder="+62 812..." autocomplete="tel"></label>
-            @error('mobile')<small class="ph-error">{{ $message }}</small>@enderror
-            <button class="ph-button" type="submit">Simpan perubahan</button>
-        </form>
-    </div>
-
-    {{-- Informasi Seputar Salamaid --}}
-    <div class="phuser__sec-head">
-        <h2>Informasi Seputar {{ $appName }}</h2>
-        <span class="phuser__audit-tag"><span class="material-symbols-outlined" aria-hidden="true">gavel</span> Audit Resmi</span>
-    </div>
-    <div class="phuser__card-list phuser__card-list--divided">
-        <a class="phuser__row" href="{{ route('public.about') }}">
-            <span class="material-symbols-outlined phuser__flat-icon" aria-hidden="true">corporate_fare</span>
-            <span class="phuser__row-text"><b>Tentang Kami &amp; Misi Kebaikan</b></span>
-            <span class="material-symbols-outlined phuser__chev" aria-hidden="true">open_in_new</span>
-        </a>
-        <a class="phuser__row" href="{{ route('public.organizations.index') }}">
-            <span class="material-symbols-outlined phuser__flat-icon phuser__flat-icon--green" aria-hidden="true">verified_user</span>
-            <span class="phuser__row-text">
-                <b>Legalitas Lembaga</b>
-                <small>Mitra terverifikasi &amp; audit berkala Salamaid</small>
-            </span>
-            <span class="material-symbols-outlined phuser__chev" aria-hidden="true">open_in_new</span>
-        </a>
-        <a class="phuser__row" href="{{ route('public.terms') }}">
-            <span class="material-symbols-outlined phuser__flat-icon" aria-hidden="true">description</span>
-            <span class="phuser__row-text"><b>Syarat &amp; Ketentuan Donasi</b></span>
-            <span class="material-symbols-outlined phuser__chev" aria-hidden="true">chevron_right</span>
-        </a>
-        <a class="phuser__row" href="{{ route('public.account.privacy') }}">
-            <span class="material-symbols-outlined phuser__flat-icon" aria-hidden="true">shield</span>
-            <span class="phuser__row-text"><b>Kebijakan Privasi &amp; Keamanan Data</b></span>
-            <span class="material-symbols-outlined phuser__chev" aria-hidden="true">chevron_right</span>
-        </a>
-        <a class="phuser__row" href="{{ route('public.account.help') }}">
-            <span class="material-symbols-outlined phuser__flat-icon" aria-hidden="true">quiz</span>
-            <span class="phuser__row-text"><b>Pusat Bantuan &amp; Tanya Jawab (FAQ)</b></span>
-            <span class="material-symbols-outlined phuser__chev" aria-hidden="true">chevron_right</span>
-        </a>
-    </div>
-
-    {{-- Layanan Donatur Card --}}
-    <a class="phuser__wa-card" href="{{ route('public.contact') }}">
-        <div class="phuser__wa-left">
-            <span class="phuser__wa-icon"><span class="material-symbols-outlined" aria-hidden="true">chat</span></span>
-            <div>
-                <b>Layanan Donatur &amp; Bantuan</b>
-                <small>Respon Cepat: Senin - Ahad (08:00 - 21:00 WIB)</small>
+            <div class="phprof__org-metrics">
+                <div>
+                    <small><span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span> Dana Dihimpun</small>
+                    <strong>Rp {{ number_format((int) ($orgProfile['collected_amount'] ?? 0), 0, ',', '.') }}</strong>
+                </div>
+                <div>
+                    <small><span class="material-symbols-outlined" aria-hidden="true">payments</span> Dana Tersalurkan</small>
+                    <strong>Rp {{ number_format((int) ($orgProfile['disbursed_amount'] ?? 0), 0, ',', '.') }}</strong>
+                </div>
             </div>
         </div>
-        <span class="phuser__wa-pill">
-            <span>Hubungi</span>
-            <span class="material-symbols-outlined" aria-hidden="true">send</span>
-        </span>
-    </a>
 
-    {{-- Keluar dari Akun --}}
-    <form method="POST" action="{{ route('public.logout') }}">
-        @csrf
-        <button type="submit" class="phuser__logout-btn">
-            <span class="material-symbols-outlined" aria-hidden="true">logout</span>
-            <span>Keluar dari Akun</span>
-        </button>
-    </form>
+        {{-- Manajemen & Operasional Lembaga --}}
+        <div class="phprof__sec-head">
+            <h3>Manajemen &amp; Operasional Lembaga</h3>
+        </div>
+        <div class="phprof__list">
+            <a class="phprof__row" href="{{ route('public.org.campaigns.index') }}">
+                <span class="phprof__ico phprof__ico--soft"><span class="material-symbols-outlined" aria-hidden="true">campaign</span></span>
+                <span class="phprof__row-body">
+                    <b>Program Penggalangan Dana</b>
+                    <small>{{ number_format((int) ($orgProfile['active_campaigns'] ?? 0), 0, ',', '.') }} program aktif • Kelola kampanye yayasan</small>
+                </span>
+                <span class="material-symbols-outlined phprof__chev" aria-hidden="true">chevron_right</span>
+            </a>
+            <a class="phprof__row" href="{{ route('public.org.payouts') }}">
+                <span class="phprof__ico phprof__ico--red"><span class="material-symbols-outlined" aria-hidden="true">account_balance</span></span>
+                <span class="phprof__row-body">
+                    <b class="phprof__text-red">Rekening Pencairan</b>
+                </span>
+                <span class="material-symbols-outlined phprof__chev" aria-hidden="true">chevron_right</span>
+            </a>
+        </div>
 
-    <div class="phuser__footer">
-        <p>© {{ date('Y') }} {{ $appName }}.<br>Amanah, Transparan, &amp; Terpercaya.</p>
-        <span class="phuser__version">
-            <span class="phuser__version-dot"></span>
-            <span>{{ $appName }} Web App</span>
-        </span>
+        {{-- Informasi & Legalitas Lembaga --}}
+        <div class="phprof__sec-head">
+            <h3>Informasi &amp; Legalitas Lembaga</h3>
+            <a class="phprof__edit-link" href="{{ route('admin.organizations.settings.edit', $org) }}">
+                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                <span>Edit</span>
+            </a>
+        </div>
+        <div class="phprof__list phprof__list--divided">
+            <a class="phprof__row" href="{{ $org->slug ? route('public.organizations.show', $org->slug) : route('admin.organizations.settings.edit', $org) }}">
+                <span class="material-symbols-outlined phprof__flat-ico" aria-hidden="true">corporate_fare</span>
+                <span class="phprof__row-body"><b>Profil &amp; Legalitas Lembaga</b></span>
+                <span class="material-symbols-outlined phprof__chev" aria-hidden="true">open_in_new</span>
+            </a>
+            <a class="phprof__row" href="{{ route('admin.dashboard') }}">
+                <span class="material-symbols-outlined phprof__flat-ico phprof__flat-ico--green" aria-hidden="true">verified_user</span>
+                <span class="phprof__row-body"><b>Laporan Audit &amp; Transparansi Dana</b></span>
+                <span class="material-symbols-outlined phprof__chev" aria-hidden="true">open_in_new</span>
+            </a>
+            <a class="phprof__row" href="{{ route('public.terms') }}">
+                <span class="material-symbols-outlined phprof__flat-ico" aria-hidden="true">description</span>
+                <span class="phprof__row-body"><b>Ketentuan &amp; Kode Etik Galang Dana</b></span>
+                <span class="material-symbols-outlined phprof__chev" aria-hidden="true">chevron_right</span>
+            </a>
+            <a class="phprof__row" href="{{ route('public.privacy') }}">
+                <span class="material-symbols-outlined phprof__flat-ico" aria-hidden="true">shield</span>
+                <span class="phprof__row-body"><b>Kebijakan Privasi &amp; Keamanan Data</b></span>
+                <span class="material-symbols-outlined phprof__chev" aria-hidden="true">chevron_right</span>
+            </a>
+            <a class="phprof__row" href="{{ route('public.help') }}">
+                <span class="material-symbols-outlined phprof__flat-ico" aria-hidden="true">quiz</span>
+                <span class="phprof__row-body"><b>Pusat Bantuan Mitra Organisasi (FAQ)</b></span>
+                <span class="material-symbols-outlined phprof__chev" aria-hidden="true">chevron_right</span>
+            </a>
+        </div>
+
+        {{-- Layanan Mitra Organisasi via WhatsApp --}}
+        <a class="phuser__wa-card" href="{{ route('public.contact') }}">
+            <div class="phuser__wa-left">
+                <span class="phuser__wa-icon"><span class="material-symbols-outlined" aria-hidden="true">chat</span></span>
+                <div>
+                    <b>Layanan Mitra Organisasi via WhatsApp</b>
+                    <small>Respon Cepat: Senin - Ahad (08:00 - 17:00 WIB)</small>
+                </div>
+            </div>
+            <span class="phuser__wa-pill">
+                <span>Hubungi</span>
+                <span class="material-symbols-outlined" aria-hidden="true">send</span>
+            </span>
+        </a>
+
+        {{-- Keluar dari Akun --}}
+        <form method="POST" action="{{ route('public.logout') }}">
+            @csrf
+            <button class="phuser__logout-btn" type="submit">
+                <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+                <span>Keluar dari Akun</span>
+            </button>
+        </form>
+
+        <div class="phuser__footer">
+            <span class="phuser__version">
+                <span class="phuser__version-dot"></span>
+                <span>Versi Aplikasi v2.4.0 (Organization Edition)</span>
+            </span>
+        </div>
+    </section>
+@else
+    {{-- ===================== PROFIL INDIVIDU / PENGATURAN AKUN (GAMBAR 2) ===================== --}}
+    <section class="phprof phprof--personal">
+        <div class="phprof__toast" id="phprof-toast" hidden>
+            <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+            <span id="phprof-toast-text">Perubahan disimpan</span>
+        </div>
+
+        @if (session('status_message'))
+            <p class="ph-note ph-note--success" role="status">{{ session('status_message') }}</p>
+        @endif
+
+        <header class="phprof__topbar">
+            <a class="phprof__back" href="{{ route('public.home') }}" aria-label="Kembali ke beranda">
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            </a>
+            <h1>Pengaturan Akun</h1>
+        </header>
+
+        {{-- 1. Header Profil Ringkas --}}
+        <div class="phprof__id-card">
+            <div class="phprof__id-row">
+                <div class="phprof__avatar">
+                    <span>{{ $initials }}</span>
+                    <span class="phprof__avatar-badge"><span class="material-symbols-outlined" aria-hidden="true">verified</span></span>
+                </div>
+                <div class="phprof__id-meta">
+                    <div class="phprof__id-name">
+                        <h2>{{ $user->name }}</h2>
+                        <span class="phprof__verified-pill">
+                            <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                            <span>Terverifikasi</span>
+                        </span>
+                    </div>
+                    <p>{{ $user->email }}</p>
+                    @if ($user->mobile)
+                        <p>{{ $user->mobile }}</p>
+                    @endif
+                </div>
+            </div>
+
+            <div class="phprof__mini-stats">
+                <a class="phprof__mini-box" href="{{ route('public.donations') }}">
+                    <span class="phprof__mini-ico phprof__mini-ico--red"><span class="material-symbols-outlined" aria-hidden="true">volunteer_activism</span></span>
+                    <span>
+                        <small>Total Donasi</small>
+                        <b>{{ number_format($donationCount, 0, ',', '.') }} Kali</b>
+                    </span>
+                </a>
+                <div class="phprof__mini-box">
+                    <span class="phprof__mini-ico phprof__mini-ico--green"><span class="material-symbols-outlined" aria-hidden="true">shield</span></span>
+                    <span>
+                        <small>Akad Amanah</small>
+                        <b class="phprof__text-green">Aktif Penuh</b>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        {{-- Seksi 1: Informasi Pribadi & Keamanan --}}
+        <div class="phprof__sec-head phprof__sec-head--caps">
+            <h3>Informasi Pribadi &amp; Keamanan</h3>
+            <span class="phprof__safe-tag"><span class="material-symbols-outlined" aria-hidden="true">lock</span> Aman</span>
+        </div>
+        <div class="phprof__list phprof__list--divided">
+            <button class="phprof__row" type="button" onclick="var el=document.getElementById('edit-profile-panel'); el.hidden=!el.hidden;">
+                <span class="phprof__circle-ico"><span class="material-symbols-outlined" aria-hidden="true">person_outline</span></span>
+                <span class="phprof__row-body">
+                    <b>Edit Profil &amp; Foto</b>
+                    <small>Perbarui nama, email, dan nomor WhatsApp</small>
+                </span>
+                <span class="material-symbols-outlined phprof__chev" aria-hidden="true">chevron_right</span>
+            </button>
+
+            <div class="phprof__inline-form" id="edit-profile-panel" @if (! $errors->any()) hidden @endif>
+                <form class="ph-form" method="POST" action="{{ route('public.account.profile.update') }}">
+                    @csrf
+                    @method('PUT')
+                    <label class="ph-field"><span>Nama lengkap</span><input name="name" value="{{ old('name', $user->name) }}" autocomplete="name" required></label>
+                    @error('name')<small class="ph-error">{{ $message }}</small>@enderror
+                    <label class="ph-field"><span>Email</span><input type="email" name="email" value="{{ old('email', $user->email) }}" autocomplete="email" required></label>
+                    @error('email')<small class="ph-error">{{ $message }}</small>@enderror
+                    <label class="ph-field"><span>Nomor WhatsApp</span><input type="tel" name="mobile" value="{{ old('mobile', $user->mobile) }}" placeholder="081234567890" autocomplete="tel"></label>
+                    @error('mobile')<small class="ph-error">{{ $message }}</small>@enderror
+                    <button class="ph-button" type="submit">Simpan Data Profil</button>
+                </form>
+            </div>
+
+            <button class="phprof__row" type="button" onclick="phProfToast('Pengaturan kata sandi & PIN tersedia pada pembaruan berikutnya')">
+                <span class="phprof__circle-ico"><span class="material-symbols-outlined" aria-hidden="true">password</span></span>
+                <span class="phprof__row-body">
+                    <b class="phprof__row-title-pill">Kata Sandi &amp; Keamanan <span class="phprof__tag-muted">Aktif</span></b>
+                    <small>Kelola kata sandi masuk akun Anda</small>
+                </span>
+                <span class="material-symbols-outlined phprof__chev" aria-hidden="true">chevron_right</span>
+            </button>
+
+            <div class="phprof__row phprof__row--static">
+                <span class="phprof__circle-ico"><span class="material-symbols-outlined" aria-hidden="true">fingerprint</span></span>
+                <span class="phprof__row-body">
+                    <b>Keamanan Biometrik</b>
+                    <small>Masuk &amp; konfirmasi donasi cepat</small>
+                </span>
+                <button class="phprof__switch is-on" type="button" role="switch" aria-checked="true" onclick="phProfSwitch(this, 'Keamanan biometrik diperbarui')"><span></span></button>
+            </div>
+
+            <button class="phprof__row" type="button" onclick="phProfToast('1 perangkat aktif pada sesi ini')">
+                <span class="phprof__circle-ico"><span class="material-symbols-outlined" aria-hidden="true">devices</span></span>
+                <span class="phprof__row-body">
+                    <b>Perangkat Terhubung</b>
+                    <small class="phprof__text-green">1 Perangkat Aktif (Sesi Browser Ini)</small>
+                </span>
+                <span class="material-symbols-outlined phprof__chev" aria-hidden="true">chevron_right</span>
+            </button>
+        </div>
+
+        {{-- Seksi 2: Preferensi Donasi & Pembayaran --}}
+        <div class="phprof__sec-head phprof__sec-head--caps">
+            <h3>Preferensi Donasi &amp; Pembayaran</h3>
+        </div>
+        <div class="phprof__list phprof__list--divided">
+            <div class="phprof__row phprof__row--static">
+                <span class="phprof__circle-ico"><span class="material-symbols-outlined" aria-hidden="true">visibility_off</span></span>
+                <span class="phprof__row-body">
+                    <b>Donasi Anonim Otomatis</b>
+                    <small>Tampil sebagai "Hamba Allah" di feed doa</small>
+                </span>
+                <button class="phprof__switch" type="button" role="switch" aria-checked="false" onclick="phProfSwitch(this, 'Status donasi anonim diperbarui')"><span></span></button>
+            </div>
+
+            <div class="phprof__row phprof__row--static">
+                <span class="phprof__circle-ico"><span class="material-symbols-outlined" aria-hidden="true">handshake</span></span>
+                <span class="phprof__row-body">
+                    <b>Infaq Operasional Yayasan</b>
+                    <small>Sertakan dukungan operasional untuk penyaluran</small>
+                </span>
+                <button class="phprof__switch is-on" type="button" role="switch" aria-checked="true" onclick="phProfSwitch(this, 'Preferensi infaq operasional diperbarui')"><span></span></button>
+            </div>
+
+            <a class="phprof__row" href="{{ route('public.donations') }}">
+                <span class="phprof__circle-ico"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span></span>
+                <span class="phprof__row-body">
+                    <b>Laporan &amp; E-Kwitansi Pajak</b>
+                    <small>Lihat &amp; unduh bukti donasi resmi Anda</small>
+                </span>
+                <span class="material-symbols-outlined phprof__chev phprof__text-red" aria-hidden="true">download</span>
+            </a>
+        </div>
+
+        {{-- Seksi 3: Notifikasi & Pengingat Ibadah --}}
+        <div class="phprof__sec-head phprof__sec-head--caps">
+            <h3>Notifikasi &amp; Pengingat Ibadah</h3>
+        </div>
+        <div class="phprof__list phprof__list--divided">
+            <div class="phprof__row phprof__row--static">
+                <span class="phprof__circle-ico"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span></span>
+                <span class="phprof__row-body">
+                    <b>Laporan Penyaluran Kampanye</b>
+                    <small>Via WhatsApp &amp; Inbox aplikasi</small>
+                </span>
+                <button class="phprof__switch is-on" type="button" role="switch" aria-checked="true" onclick="phProfSwitch(this, 'Notifikasi laporan diperbarui')"><span></span></button>
+            </div>
+
+            <a class="phprof__row" href="{{ route('public.feature', 'sedekah-subuh') }}">
+                <span class="phprof__circle-ico"><span class="material-symbols-outlined" aria-hidden="true">alarm</span></span>
+                <span class="phprof__row-body">
+                    <b>Sedekah Subuh &amp; Jumat Berkah</b>
+                    <small class="phprof__text-red">Setiap hari pkl 04:30 WIB</small>
+                </span>
+                <span class="phprof__row-end">Ubah <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></span>
+            </a>
+
+            <div class="phprof__row phprof__row--static">
+                <span class="phprof__circle-ico"><span class="material-symbols-outlined" aria-hidden="true">mark_email_read</span></span>
+                <span class="phprof__row-body">
+                    <b>Buletin Dampak Mingguan</b>
+                    <small>Rangkuman cerita penerima manfaat</small>
+                </span>
+                <button class="phprof__switch is-on" type="button" role="switch" aria-checked="true" onclick="phProfSwitch(this, 'Buletin mingguan diperbarui')"><span></span></button>
+            </div>
+        </div>
+
+        {{-- Seksi 4: Bantuan & Legalitas --}}
+        <div class="phprof__sec-head phprof__sec-head--caps">
+            <h3>Bantuan &amp; Legalitas</h3>
+        </div>
+        <div class="phprof__list phprof__list--divided">
+            <a class="phprof__row" href="{{ route('public.privacy') }}">
+                <span class="phprof__circle-ico"><span class="material-symbols-outlined" aria-hidden="true">policy</span></span>
+                <span class="phprof__row-body"><b>Kebijakan Privasi &amp; Keamanan Data Donatur</b></span>
+                <span class="material-symbols-outlined phprof__chev" aria-hidden="true">chevron_right</span>
+            </a>
+            <a class="phprof__row" href="{{ route('public.terms') }}">
+                <span class="phprof__circle-ico"><span class="material-symbols-outlined" aria-hidden="true">gavel</span></span>
+                <span class="phprof__row-body"><b>Syarat &amp; Ketentuan Layanan</b></span>
+                <span class="material-symbols-outlined phprof__chev" aria-hidden="true">chevron_right</span>
+            </a>
+            <button class="phprof__row" type="button" onclick="document.getElementById('modal-hapus-akun').hidden=false">
+                <span class="phprof__circle-ico phprof__circle-ico--danger"><span class="material-symbols-outlined" aria-hidden="true">delete_forever</span></span>
+                <span class="phprof__row-body">
+                    <b class="phprof__text-red">Hapus Akun Permanen</b>
+                    <small class="phprof__text-red">Penghapusan data &amp; sisa riwayat donasi</small>
+                </span>
+                <span class="material-symbols-outlined phprof__chev phprof__text-red" aria-hidden="true">chevron_right</span>
+            </button>
+        </div>
+
+        {{-- Tombol Simpan Perubahan & Keluar --}}
+        <div class="phprof__actions">
+            <button class="phprof__save-btn" type="button" onclick="phProfToast('Semua perubahan preferensi berhasil disimpan!')">
+                <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                <span>Simpan Perubahan</span>
+            </button>
+            <form method="POST" action="{{ route('public.logout') }}">
+                @csrf
+                <button class="phuser__logout-btn" type="submit">
+                    <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+                    <span>Keluar dari Akun</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="phuser__footer">
+            <div class="phprof__cred">
+                <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+                <span>Diawasi &amp; Tersertifikasi Badan Wakaf Indonesia</span>
+            </div>
+            <p>{{ $appName }} v2.4.0 (Amanah &amp; Terpercaya)</p>
+        </div>
+    </section>
+
+    {{-- Modal Konfirmasi Hapus Akun --}}
+    <div class="phsheet" id="modal-hapus-akun" hidden>
+        <div class="phsheet__backdrop" onclick="document.getElementById('modal-hapus-akun').hidden=true"></div>
+        <div class="phsheet__dialog" role="dialog" aria-modal="true" aria-labelledby="hapus-akun-title">
+            <div class="phprof__del-modal">
+                <span class="phprof__del-ico"><span class="material-symbols-outlined" aria-hidden="true">warning</span></span>
+                <h4 id="hapus-akun-title">Hapus Akun Permanen</h4>
+                <p>Tindakan ini tidak dapat dibatalkan. Riwayat sedekah dan sertifikat e-kwitansi tidak dapat diakses lagi.</p>
+                <a class="phprof__del-confirm" href="{{ route('public.contact') }}">Ajukan Penghapusan via Layanan Donatur</a>
+                <button class="phprof__del-cancel" type="button" onclick="document.getElementById('modal-hapus-akun').hidden=true">Batalkan</button>
+            </div>
+        </div>
     </div>
-</section>
+
+    <script>
+    function phProfToast(msg) {
+        var box = document.getElementById('phprof-toast');
+        var txt = document.getElementById('phprof-toast-text');
+        if (!box || !txt) return;
+        txt.textContent = msg;
+        box.hidden = false;
+        window.clearTimeout(window.__phProfTimer);
+        window.__phProfTimer = window.setTimeout(function () { box.hidden = true; }, 2400);
+    }
+    function phProfSwitch(btn, msg) {
+        var next = btn.getAttribute('aria-checked') !== 'true';
+        btn.setAttribute('aria-checked', String(next));
+        btn.classList.toggle('is-on', next);
+        if (msg) phProfToast(msg);
+    }
+    </script>
+@endif

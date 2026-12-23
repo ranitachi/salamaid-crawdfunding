@@ -49,9 +49,14 @@ class CampaignModerationController extends Controller
     {
         $this->authorize('create', Campaign::class);
 
+        $organizations = Organization::query()
+            ->when($request->user()->isOrganizationAdmin(), fn ($q) => $q->whereIn('id', $request->user()->managedOrganizationIds()))
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
         return view('admin.campaigns.create', [
             'categories' => Category::query()->active()->orderBy('name')->get(['id', 'name']),
-            'organizations' => Organization::query()->whereIn('id', $request->user()->managedOrganizationIds())->orderBy('name')->get(['id', 'name']),
+            'organizations' => $organizations,
         ]);
     }
 
@@ -70,7 +75,9 @@ class CampaignModerationController extends Controller
             'location_label' => ['nullable', 'string', 'max:190'],
             'cover' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
-        abort_unless(in_array((string) $data['organization_id'], $request->user()->managedOrganizationIds(), true), 403);
+        if ($request->user()->isOrganizationAdmin()) {
+            abort_unless(in_array((string) $data['organization_id'], $request->user()->managedOrganizationIds(), true), 403);
+        }
         if ($request->hasFile('cover')) {
             $data['cover_url'] = $this->images->storeCampaignCover($request->file('cover'));
         }
@@ -107,7 +114,7 @@ class CampaignModerationController extends Controller
             'campaign' => $campaign,
             'categories' => Category::query()->active()->orderBy('name')->get(['id', 'name']),
             'organizations' => Organization::query()
-                ->whereIn('id', $request->user()->managedOrganizationIds())
+                ->when($request->user()->isOrganizationAdmin(), fn ($q) => $q->whereIn('id', $request->user()->managedOrganizationIds()))
                 ->orderBy('name')->get(['id', 'name']),
         ]);
     }
@@ -129,7 +136,9 @@ class CampaignModerationController extends Controller
             'cover' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
 
-        abort_unless(in_array((string) $data['organization_id'], $request->user()->managedOrganizationIds(), true), 403);
+        if ($request->user()->isOrganizationAdmin()) {
+            abort_unless(in_array((string) $data['organization_id'], $request->user()->managedOrganizationIds(), true), 403);
+        }
 
         if ($request->hasFile('cover')) {
             $data['cover_url'] = $this->images->storeCampaignCover($request->file('cover'), $campaign->cover_url);
@@ -186,6 +195,26 @@ class CampaignModerationController extends Controller
         $media->delete();
 
         return redirect()->route('admin.campaigns.show', $campaign)->with('success', 'Media campaign berhasil dihapus.');
+    }
+
+    public function uploadDescriptionImage(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $this->authorize('create', Campaign::class);
+
+        $request->validate([
+            'image' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ], [
+            'image.image' => 'File yang diunggah harus berupa gambar.',
+            'image.mimes' => 'Format gambar harus JPG, PNG, atau WEBP.',
+            'image.max' => 'Ukuran gambar maksimal 4 MB.',
+        ]);
+
+        $url = $this->images->storeCampaignMedia($request->file('image'));
+
+        return response()->json([
+            'url' => $url,
+            'markdown' => '![Dokumentasi program]('.$url.')',
+        ]);
     }
 
     public function submit(Request $request, Campaign $campaign): RedirectResponse

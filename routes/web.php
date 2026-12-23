@@ -88,6 +88,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/lembaga/galang-dana', [OrganizationWorkspaceController::class, 'campaigns'])->name('public.org.campaigns.index');
     Route::get('/lembaga/galang-baru', [OrganizationWorkspaceController::class, 'createCampaign'])->name('public.org.campaigns.create');
     Route::post('/lembaga/galang-baru', [OrganizationWorkspaceController::class, 'storeCampaign'])->name('public.org.campaigns.store');
+    Route::post('/lembaga/galang-baru/upload-gambar', [OrganizationWorkspaceController::class, 'uploadDescriptionImage'])->name('public.org.campaigns.description-image');
     Route::get('/lembaga/galang-baru/{campaign}/pratinjau', [OrganizationWorkspaceController::class, 'previewCampaign'])->name('public.org.campaigns.preview');
     Route::post('/lembaga/galang-baru/{campaign}/ajukan', [OrganizationWorkspaceController::class, 'submitCampaign'])->name('public.org.campaigns.submit');
     Route::get('/lembaga/galang-baru/{campaign}/moderasi', [OrganizationWorkspaceController::class, 'moderationStatus'])->name('public.org.campaigns.moderation');

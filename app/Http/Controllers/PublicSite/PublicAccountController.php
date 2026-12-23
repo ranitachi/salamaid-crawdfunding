@@ -25,12 +25,31 @@ class PublicAccountController extends Controller
         $user = $request->user();
         $donations = Donation::query()->where('user_id', $user->getKey());
 
+        $orgProfile = null;
+        if ($user->isOrganizationAdmin()) {
+            $orgIds = $user->managedOrganizationIds();
+            $organization = \Modules\Core\Entities\Organization::query()->whereIn('id', $orgIds)->first();
+            if ($organization) {
+                $orgCampaigns = \Modules\Catalog\Entities\Campaign::query()->whereIn('organization_id', $orgIds);
+                $orgProfile = [
+                    'organization' => $organization,
+                    'active_campaigns' => (clone $orgCampaigns)->where('status', 'published')->count(),
+                    'collected_amount' => (int) (clone $orgCampaigns)->sum('collected_amount'),
+                    'disbursed_amount' => (int) \Modules\Operations\Entities\Payout::query()
+                        ->whereIn('organization_id', $orgIds)
+                        ->where('status', 'paid')
+                        ->sum('amount'),
+                ];
+            }
+        }
+
         return view('public.account', [
             'user' => $user,
             'unreadCount' => $user->unreadNotifications()->count(),
             'donationCount' => (clone $donations)->count(),
             'paidDonationAmount' => (int) (clone $donations)->where('status', 'paid')->sum('net_amount'),
             'pendingDonationCount' => (clone $donations)->whereIn('status', ['pending', 'expired'])->count(),
+            'orgProfile' => $orgProfile,
         ]);
     }
 

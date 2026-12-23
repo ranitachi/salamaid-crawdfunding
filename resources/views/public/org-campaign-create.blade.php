@@ -134,8 +134,8 @@
                 </div>
 
                 <div class="ph-field">
-                    <label for="input-deadline">Batas Waktu Penggalangan (opsional)</label>
-                    <input id="input-deadline" name="deadline_at" type="date" value="{{ old('deadline_at', $draft?->deadline_at?->format('Y-m-d')) }}">
+                    <label for="input-deadline">Batas Waktu Penggalangan <span class="phorg__req">*</span></label>
+                    <input id="input-deadline" name="deadline_at" type="date" min="{{ now()->addDay()->format('Y-m-d') }}" value="{{ old('deadline_at', $draft?->deadline_at?->format('Y-m-d') ?? now()->addDays(60)->format('Y-m-d')) }}" required>
                 </div>
 
                 <div class="ph-field">
@@ -150,10 +150,20 @@
                     <h3>Cerita &amp; Latar Belakang <span class="phorg__req">*</span></h3>
                     <small id="desc-word-count">{{ str_word_count(strip_tags($descVal)) }} Kata</small>
                 </div>
+                <div class="phorg__editor-bar">
+                    <label class="phorg__editor-btn" for="input-desc-image">
+                        <span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>
+                        <span id="desc-img-btn-label">Sisipkan Gambar</span>
+                    </label>
+                    <input type="file" id="input-desc-image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden onchange="phOrgUploadStoryImage(this)">
+                    <small class="phorg__editor-hint">JPG/PNG/WEBP, maks 4 MB</small>
+                </div>
+                <small class="ph-error" id="desc-img-error" hidden></small>
                 <div class="ph-field">
-                    <textarea id="input-description" name="description" rows="6" required maxlength="10000" placeholder="Jelaskan latar belakang, penerima manfaat, dan rencana penyaluran dana..." oninput="document.getElementById('desc-word-count').textContent=(this.value.trim()?this.value.trim().split(/\s+/).length:0)+' Kata'">{{ $descVal }}</textarea>
+                    <textarea id="input-description" name="description" rows="7" required maxlength="10000" placeholder="Jelaskan latar belakang, penerima manfaat, dan rencana penyaluran dana..." oninput="phOrgSyncDescMeta()">{{ $descVal }}</textarea>
                     @error('description')<small class="ph-error">{{ $message }}</small>@enderror
                 </div>
+                <div class="phorg__story-thumbs" id="desc-img-thumbs" hidden></div>
             </div>
 
             {{-- Section 5: Kode Etik --}}
@@ -230,5 +240,83 @@ function phOrgPickCategory(id, name, btn) {
     });
     btn.classList.add('is-selected');
 }
+
+function phOrgSyncDescMeta() {
+    var ta = document.getElementById('input-description');
+    if (!ta) return;
+    var text = ta.value || '';
+    var words = text.replace(/!\[[^\]]*\]\([^)]+\)/g, ' ').trim();
+    document.getElementById('desc-word-count').textContent = (words ? words.split(/\s+/).length : 0) + ' Kata';
+
+    var wrap = document.getElementById('desc-img-thumbs');
+    if (!wrap) return;
+    var matches = Array.from(text.matchAll(/!\[([^\]]*)\]\((\/storage\/campaigns\/[A-Za-z0-9._-]+\.(?:jpg|jpeg|png|webp))\)/g));
+    if (!matches.length) {
+        wrap.innerHTML = '';
+        wrap.hidden = true;
+        return;
+    }
+    wrap.hidden = false;
+    wrap.innerHTML = '';
+    matches.forEach(function (m) {
+        var chip = document.createElement('div');
+        chip.className = 'phorg__story-thumb';
+        var img = document.createElement('img');
+        img.src = m[2];
+        img.alt = m[1] || 'Gambar cerita';
+        var rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'phorg__story-thumb-rm';
+        rm.setAttribute('aria-label', 'Hapus gambar dari deskripsi');
+        rm.textContent = '×';
+        rm.onclick = function () {
+            ta.value = ta.value.replace(m[0], '').replace(/\n{3,}/g, '\n\n').trim();
+            phOrgSyncDescMeta();
+        };
+        chip.appendChild(img);
+        chip.appendChild(rm);
+        wrap.appendChild(chip);
+    });
+}
+
+async function phOrgUploadStoryImage(input) {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var errEl = document.getElementById('desc-img-error');
+    var labelEl = document.getElementById('desc-img-btn-label');
+    errEl.hidden = true;
+    errEl.textContent = '';
+    labelEl.textContent = 'Mengunggah...';
+
+    try {
+        var fd = new FormData();
+        fd.append('image', file);
+        var token = document.querySelector('#org-campaign-form input[name="_token"]')?.value || '';
+        var res = await fetch('{{ route('public.org.campaigns.description-image') }}', {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json' },
+            body: fd
+        });
+        var data = await res.json();
+        if (!res.ok || !data.markdown) {
+            throw new Error(data.message || (data.errors && data.errors.image && data.errors.image[0]) || 'Gagal mengunggah gambar.');
+        }
+        var ta = document.getElementById('input-description');
+        var start = ta.selectionStart || ta.value.length;
+        var end = ta.selectionEnd || ta.value.length;
+        var prefix = start > 0 && ta.value[start - 1] !== '\n' ? '\n\n' : '';
+        var suffix = end < ta.value.length && ta.value[end] !== '\n' ? '\n\n' : '\n';
+        ta.value = ta.value.slice(0, start) + prefix + data.markdown + suffix + ta.value.slice(end);
+        phOrgSyncDescMeta();
+    } catch (e) {
+        errEl.textContent = e.message || 'Gagal mengunggah gambar.';
+        errEl.hidden = false;
+    } finally {
+        labelEl.textContent = 'Sisipkan Gambar';
+        input.value = '';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', phOrgSyncDescMeta);
 </script>
 @endsection

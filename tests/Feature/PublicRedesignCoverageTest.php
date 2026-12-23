@@ -34,19 +34,19 @@ class PublicRedesignCoverageTest extends TestCase
     {
         return [
             'beranda' => ['public.home', 'ps-tabbar'],
-            'program' => ['public.program', 'ph-program'],
+            'program' => ['public.program', 'phprog'],
             'lembaga' => ['public.organizations.index', 'pho-grid'],
             'mitra' => ['public.partner', 'php-hero'],
             'mitra daftar' => ['public.partner.register', 'ph-form'],
             'mitra status' => ['public.partner.status', 'ph-topbar'],
-            'akun tamu' => ['public.user', 'pha-guest'],
+            'akun tamu' => ['public.user', 'phuser__gateway'],
             'tentang' => ['public.about', 'phinfo-hero'],
             'kontak' => ['public.contact', 'phinfo-hero'],
             'bantuan' => ['public.help', 'phinfo-hero'],
             'privasi' => ['public.privacy', 'phinfo-hero'],
             'syarat' => ['public.terms', 'phinfo-hero'],
-            'masuk' => ['public.login', 'phauth-card'],
-            'daftar' => ['public.register', 'phauth-card'],
+            'masuk' => ['public.login', 'phlogin'],
+            'daftar' => ['public.register', 'phreg'],
             'lupa password' => ['public.password.request', 'phauth-card'],
         ];
     }
@@ -72,7 +72,7 @@ class PublicRedesignCoverageTest extends TestCase
         $campaign = $this->campaign();
 
         foreach ([
-            [route('public.campaigns.show', $campaign->slug), 'phd-funding'],
+            [route('public.campaigns.show', $campaign->slug), 'phd2'],
             [route('public.campaigns.donate', $campaign->slug), 'phc-amounts'],
             [route('public.campaigns.transparency', $campaign->slug), 'ph-topbar'],
             [route('public.organizations.show', 'coverage-org'), 'phg-hero'],
@@ -91,12 +91,23 @@ class PublicRedesignCoverageTest extends TestCase
         ]);
 
         foreach ([
-            [route('public.account'), 'pha-identity'],
-            [route('public.donations'), 'phm-summary'],
-            [route('public.inbox'), 'phi-list'],
+            [route('public.account'), 'phprof'],
+            [route('public.donations'), 'phdon'],
+            [route('public.inbox'), 'phinbox'],
         ] as [$url, $marker]) {
             $this->actingAs($user)->get($url.'?ui=baru')->assertOk()->assertSee($marker, false);
             $this->actingAs($user)->get($url.'?ui=lama')->assertOk()->assertSee('public-bottom-nav', false)->assertDontSee($marker, false);
         }
+    }
+
+    public function test_zakat_calculator_renders_with_program_options(): void
+    {
+        $campaign = $this->campaign();
+
+        $this->get(route('public.feature', 'kalkulator-zakat'))
+            ->assertOk()
+            ->assertSee('Kalkulator Zakat')
+            ->assertSee('Ringkasan Zakat')
+            ->assertSee($campaign->title);
     }
 }

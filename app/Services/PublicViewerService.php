@@ -39,13 +39,14 @@ class PublicViewerService
         }
 
         $organization = $this->managedOrganization($user);
+        $walletEnabled = (bool) config('platform.wallet_enabled', false);
 
         return [
             'authenticated' => true,
             'organization' => $organization,
             'unreadCount' => $user->unreadNotifications()->count(),
-            'wallet' => $organization ? $this->organizationWallet($organization) : $this->donorWallet($user),
-            'walletBalance' => $organization ? null : $this->wallet->balance($user),
+            'wallet' => $organization ? $this->organizationWallet($organization) : ($walletEnabled ? $this->donorWallet($user) : null),
+            'walletBalance' => ($organization || ! $walletEnabled) ? null : $this->wallet->balance($user),
             'banners' => $this->banners($organization ? 'organization' : 'donor'),
             'navigation' => $organization ? $this->organizationNavigation() : null,
             'fab' => $organization ? $this->organizationFab() : null,

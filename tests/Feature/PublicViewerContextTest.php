@@ -40,6 +40,10 @@ class PublicViewerContextTest extends TestCase
         $wallet = $walletService->forUser($donor);
         $walletService->credit($wallet, 120000, 'topup', 'payment', (string) \Illuminate\Support\Str::uuid());
 
+        $contextHidden = app(PublicViewerService::class)->context($donor->fresh());
+        $this->assertNull($contextHidden['wallet']);
+
+        config(['platform.wallet_enabled' => true]);
         $context = app(PublicViewerService::class)->context($donor->fresh());
 
         $this->assertSame('Saku Kebaikan', $context['wallet']['eyebrow']);

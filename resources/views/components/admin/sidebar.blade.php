@@ -9,7 +9,9 @@
         ['label' => 'Transaksi Mayar', 'icon' => '↗', 'path' => '/admin/mayar-transactions', 'match' => 'admin/mayar-transactions*', 'permissions' => ['payments.view', 'payments.manage']],
         ['label' => 'Payout', 'icon' => '⇢', 'path' => '/admin/payouts', 'match' => 'admin/payouts*', 'permissions' => ['payouts.view', 'payouts.manage']],
         ['label' => 'Rekonsiliasi payout', 'icon' => '≋', 'path' => '/admin/payouts-reconciliation', 'match' => 'admin/payouts-reconciliation', 'permissions' => ['payouts.view', 'payouts.manage'], 'platform_only' => true],
-        ['label' => 'Saku Kebaikan', 'icon' => '◎', 'path' => '/admin/saku', 'match' => 'admin/saku*', 'permissions' => ['payouts.view', 'payouts.manage'], 'platform_only' => true],
+        ...((bool) config('platform.wallet_enabled', false) ? [
+            ['label' => 'Saku Kebaikan', 'icon' => '◎', 'path' => '/admin/saku', 'match' => 'admin/saku*', 'permissions' => ['payouts.view', 'payouts.manage'], 'platform_only' => true],
+        ] : []),
         ['label' => 'Banner promo', 'icon' => '▣', 'path' => '/admin/promo-banners', 'match' => 'admin/promo-banners*', 'permissions' => ['categories.manage']],
     ];
     $managementItems = [

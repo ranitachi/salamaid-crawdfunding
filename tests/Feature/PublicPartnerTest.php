@@ -34,8 +34,8 @@ class PublicPartnerTest extends TestCase
     {
         $this->get(route('public.partner.register'))
             ->assertOk()
-            ->assertSee('Daftar sebagai lembaga')
-            ->assertSee('Nama lembaga');
+            ->assertSee('Daftar Organisasi')
+            ->assertSee('Nama Organisasi / Yayasan');
 
         $this->get(route('public.partner.status'))
             ->assertOk()
@@ -146,7 +146,7 @@ class PublicPartnerTest extends TestCase
 
         $this->get(route('public.partner.register', ['reference' => 'SM-REJECT1234']))
             ->assertOk()
-            ->assertSee('Perbaiki pengajuan')
+            ->assertSee('Perbaiki Pengajuan')
             ->assertSee('Alamat lama');
 
         $this->post(route('public.partner.register.store'), [

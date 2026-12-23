@@ -134,6 +134,13 @@ class WalletCheckoutTest extends TestCase
         $wallet = app(WalletService::class)->forUser($donor);
         app(WalletService::class)->credit($wallet, 50000, 'topup', 'payment', (string) Str::uuid());
 
+        // Bawaan: Saku Kebaikan disembunyikan pada checkout.
+        $this->actingAs($donor)->get(route('public.campaigns.donate', [$campaign->slug, 'ui' => 'baru']))
+            ->assertOk()
+            ->assertDontSee('Saku Kebaikan');
+
+        // Jika diaktifkan kembali via config, opsi Saku Kebaikan tampil.
+        config(['platform.wallet_enabled' => true]);
         $this->actingAs($donor)->get(route('public.campaigns.donate', [$campaign->slug, 'ui' => 'baru']))
             ->assertOk()
             ->assertSee('Saku Kebaikan')

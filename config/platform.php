@@ -16,6 +16,8 @@
 | donatur.
 */
 return [
+    'wallet_enabled' => (bool) env('PLATFORM_WALLET_ENABLED', false),
+
     'fee' => [
         // Persen dari nominal donasi, boleh pecahan (contoh 2.5).
         'percent' => (float) env('PLATFORM_FEE_PERCENT', 0),

@@ -17,6 +17,16 @@ class PublicOrganizationRegistrationRequest extends FormRequest
             && Organization::query()->where('application_reference', $reference)->where('status', 'rejected')->exists();
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('mobile')) {
+            $rawMobile = preg_replace('/\s+/', '', (string) $this->input('mobile'));
+            if (is_string($rawMobile) && str_starts_with($rawMobile, '8')) {
+                $this->merge(['mobile' => '+62'.$rawMobile]);
+            }
+        }
+    }
+
     public function rules(): array
     {
         $ignoreUserId = null;

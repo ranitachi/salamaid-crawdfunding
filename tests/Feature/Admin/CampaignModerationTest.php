@@ -541,4 +541,68 @@ class CampaignModerationTest extends AdminReviewTestCase
             ->post(route('admin.campaigns.publish', $campaign))
             ->assertSessionHas('success');
     }
+
+    public function test_super_admin_can_edit_complete_and_publish_submitted_campaign(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $superAdmin = $this->user('super_admin');
+        $organization = $this->organization('verified');
+        $campaign = $this->campaign($organization, 'under_review', [
+            'deadline_at' => null,
+            'cover_url' => null,
+        ]);
+
+        // Halaman detail menampilkan daftar syarat publikasi yang belum lengkap
+        $this->actingAs($superAdmin)
+            ->get(route('admin.campaigns.show', $campaign))
+            ->assertOk()
+            ->assertSee('Syarat publikasi belum lengkap');
+
+        // Super admin dapat membuka form edit dan melengkapi deadline + cover tanpa terblokir managedOrganizationIds()
+        $this->actingAs($superAdmin)
+            ->get(route('admin.campaigns.edit', $campaign))
+            ->assertOk();
+
+        $this->actingAs($superAdmin)
+            ->put(route('admin.campaigns.update', $campaign), [
+                'organization_id' => $organization->id,
+                'title' => $campaign->title,
+                'slug' => $campaign->slug,
+                'description' => "Cerita lengkap program.\n\n![Dokumentasi program](/storage/campaigns/demo.jpg)\n<script>alert(1)</script>",
+                'target_amount' => 5000000,
+                'fee_mode' => 'organization',
+                'deadline_at' => now()->addDays(30)->format('Y-m-d\TH:i'),
+                'cover' => \Illuminate\Http\UploadedFile::fake()->image('cover.jpg', 1200, 675),
+            ])
+            ->assertRedirect(route('admin.campaigns.show', $campaign));
+
+        // Sekarang Super Admin dapat ACC (publish)
+        $this->actingAs($superAdmin)
+            ->post(route('admin.campaigns.publish', $campaign))
+            ->assertRedirect(route('admin.campaigns.show', $campaign))
+            ->assertSessionHas('success');
+
+        $this->assertSame('published', $campaign->fresh()->status);
+
+        // Gambar deskripsi ter-render aman & tag <script> ter-escape
+        $rendered = \App\Support\CampaignDescriptionRenderer::toHtml($campaign->fresh()->description)->toHtml();
+        $this->assertStringContainsString('<figure class="phd-story-img"><img src="/storage/campaigns/demo.jpg"', $rendered);
+        $this->assertStringNotContainsString('<script>', $rendered);
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $rendered);
+
+        // Endpoint unggah gambar deskripsi bekerja dan menolak file non-gambar
+        $this->actingAs($superAdmin)
+            ->postJson(route('admin.campaigns.description-image'), [
+                'image' => \Illuminate\Http\UploadedFile::fake()->image('cerita.png', 1000, 700),
+            ])
+            ->assertOk()
+            ->assertJsonStructure(['url', 'markdown']);
+
+        $this->actingAs($superAdmin)
+            ->postJson(route('admin.campaigns.description-image'), [
+                'image' => \Illuminate\Http\UploadedFile::fake()->create('evil.php', 10, 'application/x-php'),
+            ])
+            ->assertUnprocessable();
+    }
 }

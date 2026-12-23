@@ -149,6 +149,9 @@
 .admin-banner-preview { display: block; width: 100%; max-width: 320px; max-height: 150px; margin-top: 6px; border: 1px solid var(--admin-ink); object-fit: cover; background: var(--admin-paper); }
 .admin-banner-preview[hidden] { display: none; }
 .admin-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.admin-story-prose .phd-story-img { margin: 12px 0; max-width: 540px; border: 1px solid var(--admin-ink); background: var(--admin-paper); }
+.admin-story-prose .phd-story-img img { display: block; width: 100%; max-height: 320px; object-fit: cover; }
+.admin-story-prose .phd-story-img figcaption { padding: 6px 10px; border-top: 1px solid var(--admin-line); color: var(--admin-muted); font-size: 11px; }
 .admin-help-category-inline { display: flex; align-items: center; gap: 8px; min-width: 520px; }
 .admin-help-category-inline input:not([type='checkbox']) { min-height: 36px; padding: 7px 9px; border: 1px solid var(--admin-ink); background: #fff; color: var(--admin-ink); font: inherit; font-size: 12px; }
 .admin-help-category-inline input:not([type='checkbox']):focus { outline: none; box-shadow: 3px 3px 0 var(--admin-lime); }

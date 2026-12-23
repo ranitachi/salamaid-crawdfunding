@@ -3,7 +3,9 @@
     $organization = $campaign->organization;
     $selectedAmount = (int) old('amount', request()->integer('amount') ?: 50000);
     $presets = [10000, 25000, 50000, 100000];
-    $walletBalance = auth()->check() ? app(\Modules\Donation\App\Services\WalletService::class)->balance(auth()->user()) : 0;
+    $walletBalance = (config('platform.wallet_enabled', false) && auth()->check())
+        ? app(\Modules\Donation\App\Services\WalletService::class)->balance(auth()->user())
+        : 0;
 @endphp
 
 <section class="phc">

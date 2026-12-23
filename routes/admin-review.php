@@ -40,6 +40,7 @@ Route::prefix('campaigns')->name('campaigns.')
     ->group(function () {
         Route::get('/create', [CampaignModerationController::class, 'create'])->name('create');
         Route::post('/', [CampaignModerationController::class, 'store'])->name('store');
+        Route::post('/description-image', [CampaignModerationController::class, 'uploadDescriptionImage'])->name('description-image');
     });
 
 Route::prefix('campaigns')->name('campaigns.')

@@ -64,6 +64,13 @@ class PublicAuthController extends Controller
 
     public function createAccount(Request $request): RedirectResponse
     {
+        if ($request->filled('mobile')) {
+            $rawMobile = preg_replace('/\s+/', '', (string) $request->input('mobile'));
+            if (is_string($rawMobile) && str_starts_with($rawMobile, '8')) {
+                $request->merge(['mobile' => '+62'.$rawMobile]);
+            }
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email:rfc,filter', 'max:190', 'unique:users,email'],

@@ -118,7 +118,7 @@ class PublicLoginTest extends TestCase
         ])->assertRedirect(route('public.wallet'));
     }
 
-    public function test_donor_home_shows_the_personal_wallet_card(): void
+    public function test_donor_home_hides_wallet_card_when_disabled_and_shows_when_enabled(): void
     {
         $donor = $this->donor();
 
@@ -126,6 +126,15 @@ class PublicLoginTest extends TestCase
             'email' => $donor->email,
             'password' => self::PASSWORD,
         ]);
+
+        // Bawaan: Saku Kebaikan disembunyikan sesuai evaluasi, fitur unggulan tetap tampil.
+        $this->get(route('public.home'))
+            ->assertOk()
+            ->assertDontSee('Saku Kebaikan')
+            ->assertDontSee('ph-wallet', false)
+            ->assertSee('Sedekah Subuh');
+
+        config(['platform.wallet_enabled' => true]);
 
         $this->get(route('public.home'))
             ->assertOk()

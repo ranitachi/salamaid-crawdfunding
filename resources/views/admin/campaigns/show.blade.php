@@ -66,6 +66,63 @@
         </div>
     </x-admin.page-header>
 
+    @if (session('success'))
+        <x-admin.toast :message="session('success')" />
+    @endif
+    @if (session('error'))
+        <div class="admin-alert" role="alert" style="margin-bottom:20px; background:var(--admin-coral);">
+            <span class="admin-alert__icon">!</span>
+            <div>
+                <strong>Aksi tidak dapat diproses</strong>
+                <p>{{ session('error') }}</p>
+            </div>
+        </div>
+    @endif
+    @if ($errors->any())
+        <div class="admin-alert" role="alert" style="margin-bottom:20px; background:var(--admin-coral);">
+            <span class="admin-alert__icon">!</span>
+            <div>
+                <strong>Periksa kembali data</strong>
+                <p>{{ $errors->first() }}</p>
+            </div>
+        </div>
+    @endif
+
+    @if ($canModerate && $campaign->status === 'under_review')
+        @php
+            $publishBlockers = [];
+            if (! $campaign->organization || ! $campaign->organization->isVerified()) {
+                $publishBlockers[] = 'Organisasi penggalang belum berstatus terverifikasi.';
+            }
+            if ((int) $campaign->target_amount <= 0) {
+                $publishBlockers[] = 'Target dana harus lebih dari Rp 0.';
+            }
+            if (! $campaign->deadline_at || $campaign->deadline_at->isPast()) {
+                $publishBlockers[] = 'Batas waktu (deadline) belum diisi atau sudah lewat.';
+            }
+            if (trim(strip_tags((string) $campaign->description)) === '') {
+                $publishBlockers[] = 'Deskripsi campaign masih kosong.';
+            }
+            if ($campaign->media->isEmpty() && trim((string) $campaign->cover_url) === '') {
+                $publishBlockers[] = 'Belum ada gambar cover maupun media campaign.';
+            }
+        @endphp
+        @if ($publishBlockers !== [])
+            <div class="admin-alert" role="status" style="margin-bottom:20px; background:var(--admin-yellow);">
+                <span class="admin-alert__icon">!</span>
+                <div>
+                    <strong>Syarat publikasi belum lengkap</strong>
+                    <p>Lengkapi hal berikut sebelum menekan <b>Setujui &amp; Publikasikan</b>:</p>
+                    <ul style="margin:6px 0 0; padding-left:18px; font-size:12px;">
+                        @foreach ($publishBlockers as $blocker)
+                            <li>{{ $blocker }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        @endif
+    @endif
+
     @if ($canModerate && $campaign->status === 'under_review')
         <section class="admin-panel" style="margin-bottom:20px;">
             <div class="admin-panel__header">
@@ -151,7 +208,7 @@
                 </dl>
                 <div style="margin-top:16px;">
                     <div class="admin-table__secondary">Deskripsi</div>
-                    <div style="font-size:12px; line-height:1.6;">{!! nl2br(e($campaign->description ?: '—')) !!}</div>
+                    <div class="admin-story-prose" style="font-size:12px; line-height:1.6;">{{ \App\Support\CampaignDescriptionRenderer::toHtml($campaign->description) }}</div>
                 </div>
             </div>
         </section>

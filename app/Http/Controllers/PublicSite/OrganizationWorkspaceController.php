@@ -113,6 +113,9 @@ class OrganizationWorkspaceController extends Controller
         if ($request->hasFile('cover')) {
             $data['cover_url'] = $images->storeCampaignCover($request->file('cover'), $draft?->cover_url);
         }
+        if (blank($data['deadline_at'] ?? null)) {
+            $data['deadline_at'] = now()->addDays(60);
+        }
         unset($data['cover'], $data['agree_terms']);
 
         if ($draft) {
@@ -133,6 +136,28 @@ class OrganizationWorkspaceController extends Controller
         }
 
         return redirect()->route('public.org.campaigns.preview', $campaign);
+    }
+
+    public function uploadDescriptionImage(Request $request, ImageUploadService $images): \Illuminate\Http\JsonResponse
+    {
+        $user = $request->user();
+        abort_unless($user?->isOrganizationAdmin(), 403);
+        $this->authorize('create', Campaign::class);
+
+        $request->validate([
+            'image' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ], [
+            'image.image' => 'File yang diunggah harus berupa gambar.',
+            'image.mimes' => 'Format gambar harus JPG, PNG, atau WEBP.',
+            'image.max' => 'Ukuran gambar maksimal 4 MB.',
+        ]);
+
+        $url = $images->storeCampaignMedia($request->file('image'));
+
+        return response()->json([
+            'url' => $url,
+            'markdown' => '![Dokumentasi program]('.$url.')',
+        ]);
     }
 
     public function previewCampaign(Request $request, Campaign $campaign): View

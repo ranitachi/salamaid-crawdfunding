@@ -108,9 +108,12 @@
     </form>
 
     <div class="phlogin__register">
-        <span>Belum memiliki akun Salamaid?</span>
-        <a href="{{ route('public.register') }}">
-            <span>Daftar Sekarang</span>
+        <span id="phlogin-register-prompt">Belum memiliki akun Salamaid?</span>
+        <a id="phlogin-register-link"
+           href="{{ route('public.register') }}"
+           data-personal-url="{{ route('public.register') }}"
+           data-org-url="{{ route('public.partner.register') }}">
+            <span id="phlogin-register-label">Daftar Sekarang</span>
             <span class="material-symbols-outlined" aria-hidden="true" style="font-size:16px;">chevron_right</span>
         </a>
     </div>
@@ -123,6 +126,9 @@ function phLoginSwitchTab(type) {
     var label = document.getElementById('phlogin-identity-label');
     var hint = document.getElementById('phlogin-identity-hint');
     var eyebrow = document.getElementById('phlogin-eyebrow');
+    var regLink = document.getElementById('phlogin-register-link');
+    var regPrompt = document.getElementById('phlogin-register-prompt');
+    var regLabel = document.getElementById('phlogin-register-label');
 
     if (type === 'org') {
         org.classList.add('is-active');
@@ -132,6 +138,9 @@ function phLoginSwitchTab(type) {
         label.textContent = 'Masukan Email';
         hint.textContent = 'Surel Lembaga / Pengurus';
         eyebrow.style.display = 'none';
+        if (regLink) regLink.href = regLink.dataset.orgUrl;
+        if (regPrompt) regPrompt.textContent = 'Belum terdaftar sebagai mitra?';
+        if (regLabel) regLabel.textContent = 'Daftar Organisasi';
     } else {
         personal.classList.add('is-active');
         personal.setAttribute('aria-selected', 'true');
@@ -140,6 +149,9 @@ function phLoginSwitchTab(type) {
         label.textContent = 'Surel atau No. WhatsApp / HP';
         hint.textContent = 'Contoh: nama@email.com';
         eyebrow.style.display = 'inline-flex';
+        if (regLink) regLink.href = regLink.dataset.personalUrl;
+        if (regPrompt) regPrompt.textContent = 'Belum memiliki akun Salamaid?';
+        if (regLabel) regLabel.textContent = 'Daftar Sekarang';
     }
 }
 
