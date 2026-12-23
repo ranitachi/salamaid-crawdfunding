@@ -36,11 +36,14 @@ class HomeFeatureController extends Controller
                     ->get();
             }
 
+            $goldPricePerGram = (int) config('platform.zakat.gold_price_per_gram', 1650000);
+            $nisabAnnual = $goldPricePerGram * 85;
+
             return view('public.zakat-calculator', [
                 'feature' => $feature,
                 'zakatCampaigns' => $zakatCampaigns,
-                'goldPricePerGram' => 968385,
-                'nisabAnnual' => 82312725,
+                'goldPricePerGram' => $goldPricePerGram,
+                'nisabAnnual' => $nisabAnnual,
             ]);
         }
 

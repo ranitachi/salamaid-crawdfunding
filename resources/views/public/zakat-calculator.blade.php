@@ -24,7 +24,7 @@
             <span class="phzakat__banner-ico">
                 <span class="material-symbols-outlined" aria-hidden="true">calculate</span>
             </span>
-            <p>Hitung kewajiban zakat Anda secara akurat sesuai ketentuan syariah (2,5%) dan salurkan langsung ke mustahik.</p>
+            <p id="zakat-banner-desc">Hitung kewajiban zakat Anda secara akurat sesuai ketentuan syariah (nisab 85g emas, kadar 2,5%) dan salurkan langsung ke mustahik.</p>
         </div>
 
         {{-- Segmented Tabs: Profesi / Maal / Fitrah --}}
@@ -34,80 +34,110 @@
             <button type="button" role="tab" aria-selected="false" data-zakat-tab="fitrah" onclick="phZakatSwitchTab('fitrah', this)">Fitrah</button>
         </div>
 
-        {{-- Form Tab: MAAL --}}
+        {{-- ===================== TAB 1: ZAKAT MAAL ===================== --}}
         <div class="phzakat__fields" id="zakat-panel-maal">
             <div class="phzakat__field">
                 <label for="zm-tabungan">Tabungan / Deposito / Giro</label>
-                <div class="phzakat__money"><span>Rp</span><input id="zm-tabungan" type="text" inputmode="numeric" value="60.000.000" oninput="phZakatFormatAndCalc(this)"></div>
+                <div class="phzakat__money"><span>Rp</span><input id="zm-tabungan" type="text" inputmode="numeric" value="100.000.000" oninput="phZakatFormatAndCalc(this)"></div>
             </div>
             <div class="phzakat__field">
                 <label for="zm-emas">Emas, Perak &amp; Surat Berharga</label>
-                <div class="phzakat__money"><span>Rp</span><input id="zm-emas" type="text" inputmode="numeric" value="35.000.000" oninput="phZakatFormatAndCalc(this)"></div>
+                <div class="phzakat__money"><span>Rp</span><input id="zm-emas" type="text" inputmode="numeric" value="50.000.000" oninput="phZakatFormatAndCalc(this)"></div>
             </div>
             <div class="phzakat__field">
-                <label for="zm-aset">Aset / Properti Investasi</label>
+                <label for="zm-aset">Aset / Properti Investasi (di luar rumah tinggal)</label>
                 <div class="phzakat__money"><span>Rp</span><input id="zm-aset" type="text" inputmode="numeric" value="0" oninput="phZakatFormatAndCalc(this)"></div>
             </div>
             <div class="phzakat__field">
-                <label for="zm-hutang">Hutang Jatuh Tempo</label>
+                <label for="zm-hutang">Hutang Jatuh Tempo (Pengurang)</label>
                 <div class="phzakat__money"><span>Rp</span><input id="zm-hutang" type="text" inputmode="numeric" value="5.000.000" oninput="phZakatFormatAndCalc(this)"></div>
             </div>
+            <label class="phzakat__haul">
+                <input id="zm-haul" type="checkbox" checked onchange="phZakatCalc()">
+                <span>Harta sudah dimiliki penuh minimal <b>1 tahun (Haul)</b></span>
+            </label>
         </div>
 
-        {{-- Form Tab: PROFESI --}}
+        {{-- ===================== TAB 2: ZAKAT PROFESI ===================== --}}
         <div class="phzakat__fields" id="zakat-panel-profesi" hidden>
-            <div class="phzakat__field">
-                <label for="zp-gaji">Penghasilan / Gaji per Bulan</label>
-                <div class="phzakat__money"><span>Rp</span><input id="zp-gaji" type="text" inputmode="numeric" value="10.000.000" oninput="phZakatFormatAndCalc(this)"></div>
+            <div class="phzakat__period" role="group" aria-label="Periode penghasilan">
+                <button type="button" class="is-active" data-profesi-period="monthly" onclick="phZakatSetPeriod('monthly', this)">Per Bulan</button>
+                <button type="button" data-profesi-period="annual" onclick="phZakatSetPeriod('annual', this)">Per Tahun</button>
             </div>
             <div class="phzakat__field">
-                <label for="zp-bonus">Pendapatan Lain / Bonus per Bulan</label>
+                <label for="zp-gaji" id="zp-gaji-label">Penghasilan / Gaji per Bulan</label>
+                <div class="phzakat__money"><span>Rp</span><input id="zp-gaji" type="text" inputmode="numeric" value="12.000.000" oninput="phZakatFormatAndCalc(this)"></div>
+            </div>
+            <div class="phzakat__field">
+                <label for="zp-bonus" id="zp-bonus-label">Pendapatan Lain / Bonus per Bulan</label>
                 <div class="phzakat__money"><span>Rp</span><input id="zp-bonus" type="text" inputmode="numeric" value="0" oninput="phZakatFormatAndCalc(this)"></div>
             </div>
             <div class="phzakat__field">
-                <label for="zp-hutang">Pengeluaran Pokok / Hutang Jatuh Tempo</label>
+                <label for="zp-hutang" id="zp-hutang-label">Pengeluaran Kebutuhan Pokok / Hutang Jatuh Tempo (opsional)</label>
                 <div class="phzakat__money"><span>Rp</span><input id="zp-hutang" type="text" inputmode="numeric" value="0" oninput="phZakatFormatAndCalc(this)"></div>
             </div>
         </div>
 
-        {{-- Form Tab: FITRAH --}}
+        {{-- ===================== TAB 3: ZAKAT FITRAH ===================== --}}
         <div class="phzakat__fields" id="zakat-panel-fitrah" hidden>
             <div class="phzakat__field">
-                <label for="zf-jiwa">Jumlah Jiwa (Orang)</label>
-                <div class="phzakat__money"><span>Org</span><input id="zf-jiwa" type="number" min="1" max="100" value="1" oninput="phZakatCalc()"></div>
+                <label for="zf-jiwa">Jumlah Jiwa (Diri Sendiri &amp; Tanggungan)</label>
+                <div class="phzakat__stepper">
+                    <button type="button" onclick="phZakatStepJiwa(-1)" aria-label="Kurangi jiwa">−</button>
+                    <input id="zf-jiwa" type="number" min="1" max="100" value="1" oninput="phZakatCalc()">
+                    <button type="button" onclick="phZakatStepJiwa(1)" aria-label="Tambah jiwa">+</button>
+                </div>
             </div>
             <div class="phzakat__field">
-                <label for="zf-beras">Nominal Zakat Fitrah per Jiwa (Setara 2,5 kg Beras)</label>
-                <div class="phzakat__money"><span>Rp</span><input id="zf-beras" type="text" inputmode="numeric" value="45.000" oninput="phZakatFormatAndCalc(this)"></div>
+                <label for="zf-beras-kg">Harga Beras yang Dikonsumsi per kg</label>
+                <div class="phzakat__money"><span>Rp</span><input id="zf-beras-kg" type="text" inputmode="numeric" value="18.000" oninput="phZakatFormatAndCalc(this)"></div>
+                <div class="phzakat__rice-presets">
+                    <button type="button" onclick="phZakatPickRice(15000)">Rp 15.000/kg</button>
+                    <button type="button" class="is-active" onclick="phZakatPickRice(18000)">Rp 18.000/kg</button>
+                    <button type="button" onclick="phZakatPickRice(20000)">Rp 20.000/kg</button>
+                </div>
+                <small class="phzakat__hint">Takaran syariah: <b>1 sha' = 2,5 kg</b> (setara 3,5 liter) beras per jiwa (SK BAZNAS).</small>
             </div>
         </div>
 
-        {{-- Nisab Info Row --}}
-        <div class="phzakat__nisab-row" id="zakat-nisab-row">
-            <span><span class="material-symbols-outlined" aria-hidden="true">info</span> <span id="zakat-nisab-label">Nisab Tahunan (85g Emas)</span></span>
-            <b id="zakat-nisab-val">Rp {{ number_format($nisabAnnual, 0, ',', '.') }}</b>
+        {{-- Nisab & Harga Emas Acuan (Maal & Profesi) --}}
+        <div class="phzakat__nisab-box" id="zakat-nisab-row">
+            <div class="phzakat__nisab-row">
+                <span><span class="material-symbols-outlined" aria-hidden="true">info</span> <span id="zakat-nisab-label">Nisab Tahunan (85g Emas)</span></span>
+                <b id="zakat-nisab-val">Rp {{ number_format($nisabAnnual, 0, ',', '.') }}</b>
+            </div>
+            <div class="phzakat__gold-row">
+                <small>Acuan harga emas: <b id="zakat-gold-display">Rp {{ number_format($goldPricePerGram, 0, ',', '.') }}/g</b></small>
+                <button type="button" class="phzakat__gold-toggle" onclick="var el=document.getElementById('zakat-gold-edit'); el.hidden=!el.hidden;">Ubah harga emas</button>
+            </div>
+            <div class="phzakat__gold-edit" id="zakat-gold-edit" hidden>
+                <label for="z-gold-price">Harga Emas per Gram (Rp)</label>
+                <div class="phzakat__money"><span>Rp</span><input id="z-gold-price" type="text" inputmode="numeric" value="{{ number_format($goldPricePerGram, 0, ',', '.') }}" oninput="phZakatFormatAndCalc(this)"></div>
+            </div>
         </div>
 
         {{-- Ringkasan Zakat Card --}}
         <div class="phzakat__summary">
             <div class="phzakat__sum-head">
                 <h2>Ringkasan Zakat</h2>
-                <span class="phzakat__status-pill is-reached" id="zakat-status-pill">Sudah Mencapai Nisab</span>
+                <span class="phzakat__status-pill is-reached" id="zakat-status-pill">Wajib Zakat</span>
             </div>
 
             <div class="phzakat__sum-box">
                 <div class="phzakat__sum-row">
                     <span id="zakat-base-label">Harta Bersih</span>
-                    <b id="zakat-base-val">Rp 90.000.000</b>
+                    <b id="zakat-base-val">Rp 145.000.000</b>
                 </div>
                 <div class="phzakat__sum-row phzakat__sum-row--total">
                     <strong id="zakat-total-label">Total Zakat (2,5%)</strong>
-                    <span class="phzakat__total-num" id="zakat-total-val">Rp 2.250.000</span>
+                    <span class="phzakat__total-num" id="zakat-total-val">Rp 3.625.000</span>
                 </div>
             </div>
 
-            <a class="phzakat__cta" id="zakat-cta-link" href="{{ $primaryDonateBaseUrl }}?amount=2250000" data-base-url="{{ $primaryDonateBaseUrl }}">
-                <span>Tunaikan Zakat Sekarang</span>
+            <p class="phzakat__note" id="zakat-syariah-note" hidden></p>
+
+            <a class="phzakat__cta" id="zakat-cta-link" href="{{ $primaryDonateBaseUrl }}" data-base-url="{{ $primaryDonateBaseUrl }}">
+                <span id="zakat-cta-label">Tunaikan Zakat Sekarang</span>
                 <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
             </a>
         </div>
@@ -162,8 +192,7 @@
 <script>
 (function () {
     var activeTab = 'maal';
-    var NISAB_ANNUAL = {{ (int) $nisabAnnual }};
-    var NISAB_MONTHLY = Math.round(NISAB_ANNUAL / 12);
+    var profesiPeriod = 'monthly';
 
     function parseNum(id) {
         var el = document.getElementById(id);
@@ -196,53 +225,133 @@
         window.phZakatCalc();
     };
 
+    window.phZakatSetPeriod = function (period, btn) {
+        profesiPeriod = period;
+        document.querySelectorAll('[data-profesi-period]').forEach(function (b) {
+            b.classList.toggle('is-active', b === btn);
+        });
+        var suffix = period === 'annual' ? 'per Tahun' : 'per Bulan';
+        document.getElementById('zp-gaji-label').textContent = 'Penghasilan / Gaji ' + suffix;
+        document.getElementById('zp-bonus-label').textContent = 'Pendapatan Lain / Bonus ' + suffix;
+        document.getElementById('zp-hutang-label').textContent = 'Pengeluaran Kebutuhan Pokok / Hutang ' + suffix + ' (opsional)';
+        window.phZakatCalc();
+    };
+
+    window.phZakatStepJiwa = function (delta) {
+        var el = document.getElementById('zf-jiwa');
+        if (!el) return;
+        var next = Math.min(100, Math.max(1, (parseInt(el.value, 10) || 1) + delta));
+        el.value = String(next);
+        window.phZakatCalc();
+    };
+
+    window.phZakatPickRice = function (pricePerKg) {
+        var el = document.getElementById('zf-beras-kg');
+        if (el) el.value = pricePerKg.toLocaleString('id-ID');
+        document.querySelectorAll('.phzakat__rice-presets button').forEach(function (b) {
+            b.classList.toggle('is-active', b.textContent.indexOf(pricePerKg.toLocaleString('id-ID')) !== -1);
+        });
+        window.phZakatCalc();
+    };
+
     window.phZakatCalc = function () {
-        var base = 0;
-        var zakat = 0;
-        var reached = false;
+        var goldPerGram = Math.max(100000, parseNum('z-gold-price') || {{ (int) $goldPricePerGram }});
+        var nisabAnnual = goldPerGram * 85;
+        var nisabMonthly = Math.round(nisabAnnual / 12);
+
+        document.getElementById('zakat-gold-display').textContent = fmtRp(goldPerGram) + '/g';
+
         var nisabRow = document.getElementById('zakat-nisab-row');
         var nisabLabel = document.getElementById('zakat-nisab-label');
         var nisabVal = document.getElementById('zakat-nisab-val');
+        var bannerDesc = document.getElementById('zakat-banner-desc');
         var baseLabel = document.getElementById('zakat-base-label');
+        var baseValEl = document.getElementById('zakat-base-val');
         var totalLabel = document.getElementById('zakat-total-label');
         var statusPill = document.getElementById('zakat-status-pill');
+        var noteEl = document.getElementById('zakat-syariah-note');
+        var ctaLabel = document.getElementById('zakat-cta-label');
+
+        var zakat = 0;
+        var obligated = false;
+        var note = '';
 
         if (activeTab === 'maal') {
             nisabRow.hidden = false;
+            bannerDesc.textContent = 'Zakat Maal wajib dikeluarkan 2,5% atas harta bersih yang telah mencapai nisab 85 gram emas dan dimiliki selama 1 tahun (haul).';
             nisabLabel.textContent = 'Nisab Tahunan (85g Emas)';
-            nisabVal.textContent = fmtRp(NISAB_ANNUAL);
+            nisabVal.textContent = fmtRp(nisabAnnual);
+
+            var hartaBersih = Math.max(0, parseNum('zm-tabungan') + parseNum('zm-emas') + parseNum('zm-aset') - parseNum('zm-hutang'));
+            var haulMet = !!document.getElementById('zm-haul')?.checked;
+
             baseLabel.textContent = 'Harta Bersih';
-            totalLabel.textContent = 'Total Zakat (2,5%)';
-            base = Math.max(0, parseNum('zm-tabungan') + parseNum('zm-emas') + parseNum('zm-aset') - parseNum('zm-hutang'));
-            reached = base >= NISAB_ANNUAL;
-            zakat = reached ? Math.round(base * 0.025) : 0;
-            statusPill.textContent = reached ? 'Sudah Mencapai Nisab' : 'Belum Mencapai Nisab';
+            baseValEl.textContent = fmtRp(hartaBersih);
+            totalLabel.textContent = 'Total Zakat Maal (2,5%)';
+
+            if (hartaBersih < nisabAnnual) {
+                statusPill.textContent = 'Belum Mencapai Nisab';
+                note = 'Harta bersih Anda belum mencapai batas nisab (85g emas), sehingga belum wajib zakat maal. Anda tetap dapat menyalurkan infaq atau sedekah.';
+            } else if (!haulMet) {
+                statusPill.textContent = 'Belum Mencapai Haul';
+                note = 'Harta Anda sudah mencapai nisab, namun zakat maal baru wajib ditunaikan setelah harta dimiliki genap 1 tahun hijriah (haul).';
+            } else {
+                obligated = true;
+                zakat = Math.round(hartaBersih * 0.025);
+                statusPill.textContent = 'Sudah Mencapai Nisab & Haul';
+            }
         } else if (activeTab === 'profesi') {
             nisabRow.hidden = false;
-            nisabLabel.textContent = 'Nisab Bulanan (Setara 85g Emas / 12)';
-            nisabVal.textContent = fmtRp(NISAB_MONTHLY);
-            baseLabel.textContent = 'Penghasilan Bersih / Bulan';
-            totalLabel.textContent = 'Total Zakat (2,5%)';
-            base = Math.max(0, parseNum('zp-gaji') + parseNum('zp-bonus') - parseNum('zp-hutang'));
-            reached = base >= NISAB_MONTHLY;
-            zakat = reached ? Math.round(base * 0.025) : 0;
-            statusPill.textContent = reached ? 'Sudah Mencapai Nisab' : 'Belum Mencapai Nisab';
+            var isAnnual = profesiPeriod === 'annual';
+            var activeNisab = isAnnual ? nisabAnnual : nisabMonthly;
+
+            bannerDesc.textContent = 'Zakat Profesi (Penghasilan) sebesar 2,5% wajib ditunaikan bila penghasilan mencapai nisab setara 85 gram emas per tahun (Fatwa MUI No. 3/2003 & BAZNAS).';
+            nisabLabel.textContent = isAnnual ? 'Nisab Tahunan (85g Emas)' : 'Nisab Bulanan (85g Emas / 12)';
+            nisabVal.textContent = fmtRp(activeNisab);
+
+            var netIncome = Math.max(0, parseNum('zp-gaji') + parseNum('zp-bonus') - parseNum('zp-hutang'));
+            baseLabel.textContent = isAnnual ? 'Penghasilan Bersih / Tahun' : 'Penghasilan Bersih / Bulan';
+            baseValEl.textContent = fmtRp(netIncome);
+            totalLabel.textContent = isAnnual ? 'Total Zakat Profesi / Tahun (2,5%)' : 'Total Zakat Profesi / Bulan (2,5%)';
+
+            if (netIncome >= activeNisab) {
+                obligated = true;
+                zakat = Math.round(netIncome * 0.025);
+                statusPill.textContent = 'Sudah Mencapai Nisab';
+            } else {
+                statusPill.textContent = 'Belum Mencapai Nisab';
+                note = 'Penghasilan Anda belum mencapai batas nisab zakat profesi, sehingga belum wajib zakat. Anda tetap dianjurkan berinfaq atau bersedekah.';
+            }
         } else {
             nisabRow.hidden = true;
-            var jiwa = Math.max(1, parseNum('zf-jiwa'));
-            var beras = parseNum('zf-beras');
-            baseLabel.textContent = 'Jumlah Jiwa';
+            bannerDesc.textContent = 'Zakat Fitrah wajib ditunaikan setiap muslim sebesar 1 sha\' (2,5 kg atau 3,5 liter beras) per jiwa sebelum shalat Idul Fitri.';
+
+            var jiwa = Math.min(100, Math.max(1, parseNum('zf-jiwa') || 1));
+            var hargaKg = parseNum('zf-beras-kg');
+            var totalKg = (jiwa * 2.5);
+            var perJiwa = Math.round(hargaKg * 2.5);
+
+            baseLabel.textContent = 'Takaran Beras (2,5 kg / jiwa)';
+            baseValEl.textContent = jiwa + ' Jiwa · ' + totalKg.toLocaleString('id-ID') + ' kg (' + fmtRp(perJiwa) + '/jiwa)';
             totalLabel.textContent = 'Total Zakat Fitrah';
-            base = jiwa;
-            zakat = jiwa * beras;
-            reached = zakat > 0;
-            statusPill.textContent = 'Wajib Ditunaikan';
+
+            zakat = jiwa * perJiwa;
+            obligated = zakat > 0;
+            statusPill.textContent = obligated ? 'Wajib Ditunaikan' : 'Masukkan Harga Beras';
         }
 
-        statusPill.classList.toggle('is-reached', reached);
-        statusPill.classList.toggle('is-pending', !reached);
-        document.getElementById('zakat-base-val').textContent = activeTab === 'fitrah' ? (base + ' Jiwa') : fmtRp(base);
+        statusPill.classList.toggle('is-reached', obligated);
+        statusPill.classList.toggle('is-pending', !obligated);
         document.getElementById('zakat-total-val').textContent = fmtRp(zakat);
+
+        if (note) {
+            noteEl.textContent = note;
+            noteEl.hidden = false;
+        } else {
+            noteEl.hidden = true;
+        }
+
+        ctaLabel.textContent = obligated ? 'Tunaikan Zakat Sekarang' : 'Salurkan Infaq / Sedekah';
 
         var cta = document.getElementById('zakat-cta-link');
         if (cta) {
