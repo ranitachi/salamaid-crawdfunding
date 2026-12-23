@@ -381,8 +381,12 @@
             <div class="phprof__del-modal">
                 <span class="phprof__del-ico"><span class="material-symbols-outlined" aria-hidden="true">warning</span></span>
                 <h4 id="hapus-akun-title">Hapus Akun Permanen</h4>
-                <p>Tindakan ini tidak dapat dibatalkan. Riwayat sedekah dan sertifikat e-kwitansi tidak dapat diakses lagi.</p>
-                <a class="phprof__del-confirm" href="{{ route('public.contact') }}">Ajukan Penghapusan via Layanan Donatur</a>
+                <p>Tindakan ini tidak dapat dibatalkan. Data pribadi Anda akan dihapus dan akun tidak dapat digunakan untuk masuk kembali.</p>
+                <form method="POST" action="{{ route('public.account.destroy') }}" style="width:100%;">
+                    @csrf
+                    @method('DELETE')
+                    <button class="phprof__del-confirm" type="submit" style="border:0;cursor:pointer;font:inherit;">Konfirmasi Hapus Akun</button>
+                </form>
                 <button class="phprof__del-cancel" type="button" onclick="document.getElementById('modal-hapus-akun').hidden=true">Batalkan</button>
             </div>
         </div>

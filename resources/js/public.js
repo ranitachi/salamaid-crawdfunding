@@ -289,3 +289,60 @@ document.querySelectorAll('[data-share-url]').forEach((button) => {
     document.querySelector('#public-amount-custom')?.addEventListener('input', render);
     render();
 })();
+
+// PWA Service Worker (hanya di browser web biasa, bukan di dalam WebView Capacitor native)
+if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.()) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}
+
+// Jembatan Capacitor Native (Android & iOS): Push Notification FCM/APNs + tombol Back Android
+(function () {
+    const cap = window.Capacitor;
+    if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return;
+
+    const plugins = cap.Plugins || {};
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const isAuthenticated = document.body?.dataset?.authenticated === '1';
+
+    if (plugins.App && typeof plugins.App.addListener === 'function') {
+        plugins.App.addListener('backButton', ({ canGoBack }) => {
+            if (canGoBack && window.history.length > 1) {
+                window.history.back();
+            } else {
+                plugins.App.exitApp();
+            }
+        });
+    }
+
+    if (isAuthenticated && plugins.PushNotifications) {
+        plugins.PushNotifications.checkPermissions().then((perm) => {
+            if (perm.receive === 'prompt') {
+                return plugins.PushNotifications.requestPermissions();
+            }
+            return perm;
+        }).then((perm) => {
+            if (perm && perm.receive === 'granted') {
+                plugins.PushNotifications.register();
+            }
+        }).catch(() => {});
+
+        plugins.PushNotifications.addListener('registration', (tokenObj) => {
+            if (!tokenObj?.value || !csrf) return;
+            fetch('/account/devices/token', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                },
+                body: JSON.stringify({
+                    platform: cap.getPlatform ? cap.getPlatform() : 'android',
+                    token: tokenObj.value,
+                    device_name: navigator.userAgent.slice(0, 110),
+                }),
+            }).catch(() => {});
+        });
+    }
+})();

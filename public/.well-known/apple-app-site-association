@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "REPLACE_TEAM_ID.id.or.salamaid.crowdfunding",
+        "paths": [
+          "/campaigns/*",
+          "/payments/status/*",
+          "/fitur/*",
+          "/inbox*",
+          "/account*"
+        ]
+      }
+    ]
+  }
+}

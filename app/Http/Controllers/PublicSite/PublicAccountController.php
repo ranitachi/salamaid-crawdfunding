@@ -76,6 +76,65 @@ class PublicAccountController extends Controller
         return to_route('public.account')->with('status_message', 'Profil berhasil diperbarui.');
     }
 
+    public function storeDeviceToken(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $data = $request->validate([
+            'platform' => ['required', 'in:android,ios,web'],
+            'token' => ['required', 'string', 'max:512'],
+            'device_name' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        \App\Models\UserDeviceToken::query()->updateOrCreate(
+            ['token' => $data['token']],
+            [
+                'user_id' => $request->user()->getKey(),
+                'platform' => $data['platform'],
+                'device_name' => $data['device_name'] ?? null,
+                'last_used_at' => now(),
+            ],
+        );
+
+        return response()->json(['status' => 'ok']);
+    }
+
+    public function destroyDeviceToken(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $data = $request->validate([
+            'token' => ['required', 'string', 'max:512'],
+        ]);
+
+        \App\Models\UserDeviceToken::query()
+            ->where('user_id', $request->user()->getKey())
+            ->where('token', $data['token'])
+            ->delete();
+
+        return response()->json(['status' => 'ok']);
+    }
+
+    public function destroyAccount(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->role !== 'user') {
+            return back()->with('status_message', 'Akun pengelola lembaga atau admin tidak dapat dihapus langsung. Hubungi tim Salamaid untuk proses serah terima.');
+        }
+
+        \App\Models\UserDeviceToken::query()->where('user_id', $user->getKey())->delete();
+
+        $user->forceFill([
+            'name' => 'Akun Dihapus',
+            'email' => 'deleted+'.$user->getKey().'@deleted.salamaid.local',
+            'mobile' => null,
+            'is_active' => false,
+        ])->save();
+
+        \Illuminate\Support\Facades\Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('public.home')->with('status_message', 'Akun Anda berhasil dinonaktifkan dan data pribadi telah dihapus.');
+    }
+
     public function help(): View
     {
         $articles = HelpArticle::query()->published()->with('helpCategory')->orderBy('sort_order')->orderBy('id')->get()

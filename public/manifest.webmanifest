@@ -1,0 +1,26 @@
+{
+  "name": "Salamaid — Jembatan Kebaikan",
+  "short_name": "Salamaid",
+  "description": "Platform gotong royong, donasi, dan zakat transparan Salamaid Nusantara.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fcf9f8",
+  "theme_color": "#bc0004",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/icon/icon-web.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon/icon-web.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

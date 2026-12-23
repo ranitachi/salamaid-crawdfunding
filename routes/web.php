@@ -48,6 +48,7 @@ Route::get('/payments/status/{donation}', [PaymentStatusController::class, 'show
 Route::post('/payments/status/{donation}/refresh', [PaymentStatusController::class, 'refresh'])->name('public.payments.status.refresh');
 Route::get('/sitemap.xml', [PublicSeoController::class, 'sitemap'])->name('public.sitemap');
 Route::get('/robots.txt', [PublicSeoController::class, 'robots'])->name('public.robots');
+Route::view('/offline', 'public.offline')->name('public.offline');
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [PublicAuthController::class, 'create'])->name('public.login');
     Route::post('/login', [PublicAuthController::class, 'store'])
@@ -79,6 +80,9 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/account/saku/rekening', [PublicWalletController::class, 'storeBankAccount'])->name('public.wallet.bank-accounts.store');
     Route::post('/account/saku/tarik', [PublicWalletController::class, 'requestWithdrawal'])->name('public.wallet.withdrawals.store');
     Route::put('/account/profile', [PublicAccountController::class, 'updateProfile'])->name('public.account.profile.update');
+    Route::post('/account/devices/token', [PublicAccountController::class, 'storeDeviceToken'])->name('public.account.devices.store');
+    Route::delete('/account/devices/token', [PublicAccountController::class, 'destroyDeviceToken'])->name('public.account.devices.destroy');
+    Route::delete('/account', [PublicAccountController::class, 'destroyAccount'])->name('public.account.destroy');
     Route::get('/account/help', [PublicAccountController::class, 'help'])->name('public.account.help');
     Route::get('/account/privacy', [PublicAccountController::class, 'privacy'])->name('public.account.privacy');
     Route::get('/account/donations', [PublicAccountController::class, 'donations'])->name('public.donations');
