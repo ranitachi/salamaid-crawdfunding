@@ -58,7 +58,7 @@
                                 @if ($banner->eyebrow)
                                     <span class="admin-table__secondary" style="margin-top: 0; font-family: 'DM Mono', monospace; text-transform: uppercase;">{{ $banner->eyebrow }}</span>
                                 @endif
-                                <div class="admin-table__primary">{{ $banner->title }}</div>
+                                <div class="admin-table__primary">{{ $banner->title ?: 'Banner gambar' }}</div>
                                 @if ($banner->body)
                                     <span class="admin-table__secondary">{{ \Illuminate\Support\Str::limit($banner->body, 110) }}</span>
                                 @endif
@@ -137,9 +137,9 @@
                     name="title"
                     value="{{ old('title', $editing?->title) }}"
                     maxlength="120"
-                    required
-                    placeholder="Contoh: Salurkan Bantuan Darurat Hari Ini"
+                    placeholder="Contoh: Bareng Kamu, Kebaikan Terasa Lebih Ringan"
                 >
+                <small class="admin-field__hint">Wajib untuk kartu banner teks. Boleh dikosongkan bila mengunggah gambar desain banner siap pakai.</small>
                 @error('title')<small class="admin-field__error">{{ $message }}</small>@enderror
             </div>
 
@@ -200,7 +200,7 @@
                     type="file"
                     accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                 >
-                <small class="admin-field__hint">JPG, PNG, atau WEBP (disarankan lanskap 16:9, maksimal 4 MB). Otomatis diperkecil &amp; dikompres.</small>
+                <small class="admin-field__hint">JPG, PNG, atau WEBP (disarankan 16:9, maks. 4 MB). Bila gambar sudah berisi tulisan desain, kosongkan Label kecil &amp; Keterangan agar gambar tampil penuh tanpa tertimpa teks.</small>
                 @error('image')<small class="admin-field__error">{{ $message }}</small>@enderror
 
                 @if ($editing?->image_url)

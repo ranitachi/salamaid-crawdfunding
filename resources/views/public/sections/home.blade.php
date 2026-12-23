@@ -104,27 +104,44 @@
         <section class="ph-promo" aria-label="Ajakan kebaikan" data-ph-carousel>
             <div class="ph-promo__track" data-ph-carousel-track>
                 @foreach ($banners as $banner)
-                    <article class="ph-promo__slide" @if ($banner->image_url) style="background-image:linear-gradient(100deg, var(--ps-primary) 38%, rgb(188 0 4 / 72%)), url('{{ $banner->image_url }}');" @endif>
-                        <div>
-                            @if ($banner->eyebrow)<span class="ph-promo__eyebrow">{{ $banner->eyebrow }}</span>@endif
-                            <h2>{{ $banner->title }}</h2>
-                            @if ($banner->body)<p>{{ $banner->body }}</p>@endif
-                        </div>
-                        @if ($banner->cta_label && $banner->cta_url)
-                            <a class="ph-promo__cta" href="{{ $banner->cta_url }}">{{ $banner->cta_label }}</a>
-                        @endif
-                    </article>
+                    @php($isImageOnlyBanner = filled($banner->image_url) && blank($banner->eyebrow) && blank($banner->body))
+                    @if ($isImageOnlyBanner)
+                        <article class="ph-promo__slide ph-promo__slide--image">
+                            @if ($banner->cta_url && blank($banner->cta_label))
+                                <a class="ph-promo__img-link" href="{{ $banner->cta_url }}">
+                                    <img class="ph-promo__img" src="{{ $banner->image_url }}" alt="{{ $banner->title ?: 'Banner promo' }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}" decoding="async">
+                                </a>
+                            @else
+                                <img class="ph-promo__img" src="{{ $banner->image_url }}" alt="{{ $banner->title ?: 'Banner promo' }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}" decoding="async">
+                            @endif
+                            @if ($banner->cta_label && $banner->cta_url)
+                                <a class="ph-promo__cta ph-promo__cta--float" href="{{ $banner->cta_url }}">{{ $banner->cta_label }}</a>
+                            @endif
+                        </article>
+                    @else
+                        <article class="ph-promo__slide {{ $banner->image_url ? 'ph-promo__slide--bg' : '' }}" @if ($banner->image_url) style="background-image:linear-gradient(100deg, rgb(0 0 0 / 64%) 28%, rgb(0 0 0 / 22%) 100%), url('{{ $banner->image_url }}');" @endif>
+                            <div class="ph-promo__copy {{ ($banner->cta_label && $banner->cta_url) ? 'ph-promo__copy--with-cta' : '' }}">
+                                @if ($banner->eyebrow)<span class="ph-promo__eyebrow">{{ $banner->eyebrow }}</span>@endif
+                                @if ($banner->title)<h2>{{ $banner->title }}</h2>@endif
+                                @if ($banner->body)<p>{{ $banner->body }}</p>@endif
+                            </div>
+                            @if ($banner->cta_label && $banner->cta_url)
+                                <a class="ph-promo__cta" href="{{ $banner->cta_url }}">{{ $banner->cta_label }}</a>
+                            @endif
+                            @if (! $banner->image_url)
+                                <span class="material-symbols-outlined ph-promo__watermark" aria-hidden="true">volunteer_activism</span>
+                            @endif
+                        </article>
+                    @endif
                 @endforeach
             </div>
-            @if ($banners->count() > 1)
-                <div class="ph-hero__dots" role="tablist" aria-label="Pilih ajakan">
-                    @foreach ($banners as $banner)
-                        <button type="button" role="tab" data-ph-carousel-dot="{{ $loop->index }}"
-                                aria-selected="{{ $loop->first ? 'true' : 'false' }}"
-                                aria-label="Ajakan {{ $loop->iteration }}: {{ $banner->title }}"></button>
-                    @endforeach
-                </div>
-            @endif
+            <div class="ph-promo__dots" role="tablist" aria-label="Pilih ajakan">
+                @foreach ($banners as $banner)
+                    <button type="button" role="tab" data-ph-carousel-dot="{{ $loop->index }}"
+                            aria-selected="{{ $loop->first ? 'true' : 'false' }}"
+                            aria-label="Ajakan {{ $loop->iteration }}{{ $banner->title ? ': '.$banner->title : '' }}"></button>
+                @endforeach
+            </div>
         </section>
     @endif
 

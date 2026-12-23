@@ -45,7 +45,7 @@ class PromoBannerAdminController extends Controller
 
     public function update(Request $request, PromoBanner $promoBanner): RedirectResponse
     {
-        $data = $this->validated($request);
+        $data = $this->validated($request, $promoBanner);
 
         if ($request->hasFile('image')) {
             $data['image_url'] = $this->images->storePromoBanner($request->file('image'), $promoBanner->image_url);
@@ -72,11 +72,15 @@ class PromoBannerAdminController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function validated(Request $request): array
+    private function validated(Request $request, ?PromoBanner $existing = null): array
     {
+        $hasImageAfterSave = $request->hasFile('image')
+            || $request->filled('image_url')
+            || ($existing?->image_url && ! $request->boolean('remove_image') && (! $request->has('image_url') || $request->filled('image_url')));
+
         $data = $request->validate([
             'eyebrow' => ['nullable', 'string', 'max:60'],
-            'title' => ['required', 'string', 'max:120'],
+            'title' => [$hasImageAfterSave ? 'nullable' : 'required', 'string', 'max:120'],
             'body' => ['nullable', 'string', 'max:300'],
             'cta_label' => ['nullable', 'string', 'max:40'],
             'cta_url' => ['nullable', 'string', 'max:255', 'regex:/^(\/|https?:\/\/)[^\'"<>\s]*$/i'],
@@ -86,6 +90,7 @@ class PromoBannerAdminController extends Controller
             'audience' => ['required', 'in:all,donor,organization'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
         ], [
+            'title.required' => 'Judul banner wajib diisi bila tidak mengunggah gambar banner.',
             'cta_url.regex' => 'Tautan tombol harus diawali / atau https://.',
             'image_url.regex' => 'URL gambar harus diawali / atau https://.',
             'image.image' => 'File unggahan banner harus berupa gambar.',
@@ -95,6 +100,7 @@ class PromoBannerAdminController extends Controller
 
         unset($data['image'], $data['remove_image']);
 
+        $data['title'] = (string) ($data['title'] ?? '');
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
         $data['is_active'] = $request->boolean('is_active');
 
